@@ -59,7 +59,7 @@ pre{white-space:pre-wrap;font:inherit}
   <pre class="list" id="vypis" hidden></pre>
 </div>
 </main>
-<script src="savegame.js"></script>
+<script>document.write('<script src="savegame.js?v='+Date.now()+'"><\/script>')</script>
 <script type="module">
 const V = "https://www.gstatic.com/firebasejs/10.12.2/";
 const {initializeApp} = await import(V+"firebase-app.js");
