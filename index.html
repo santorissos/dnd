@@ -44,16 +44,16 @@ pre{white-space:pre-wrap;font:inherit}
   <div id="otazky"></div>
   <div class="list">
     <label>Meno<input id="meno" maxlength="20" required></label>
-    <label>PIN (aspoň 4 znaky, zapamätaj si ho)<input id="pin" type="password" minlength="4" maxlength="20" required></label>
-    <label>Prečo? (nepovinné)<textarea id="koment" maxlength="200"></textarea></label>
+    <label>Tvoje nápady: postava, miesto, zápletka… (nepovinné)<textarea id="koment" rows="4" maxlength="500"></textarea></label>
   </div>
+  <p class="tip">Meno v tomto kole patrí zariadeniu, z ktorého hlasuješ prvý raz.</p>
   <button>Poslať hlas</button>
 </form>
 <p id="hlaska" role="status"></p>
 <div id="vysledky"></div>
 <div id="spravca" hidden>
   <button id="login">Prihlásiť sa cez Google</button>
-  <button id="start">Spustiť kolo (24 h)</button>
+  <button id="start">Spustiť kolo</button>
   <button id="stop">Ukončiť kolo</button>
   <button id="kopia">Kopírovať výsledok</button>
   <pre class="list" id="vypis" hidden></pre>
@@ -88,11 +88,11 @@ window.onhashchange = () => location.reload();
 for(const q of S.otazky){
   const f = el("fieldset","",$("otazky"),"list");
   el("legend",q.text,f);
-  el("p",q.viac ? "Môžeš vybrať aj viac možností." : "Vyber jednu.",f,"tip");
+  el("p",q.nepovinne ? "Nepovinné, môžeš vybrať viac." : q.viac ? "Môžeš vybrať aj viac možností." : "Vyber jednu.",f,"tip");
   const vb = el("div","",f,"volby");
   for(const m of [...q.moznosti,"Iné"]){
     const l = el("label","",vb), r = document.createElement("input");
-    r.type = q.viac ? "checkbox" : "radio"; r.name=q.id; r.value=m; r.required=!q.viac;
+    r.type = q.viac ? "checkbox" : "radio"; r.name=q.id; r.value=m; r.required=!q.viac && !q.nepovinne;
     l.append(r,m);
   }
   const i = el("input","",f); i.id="ine_"+q.id; i.maxLength=80; i.placeholder="Ak si vybral Iné, napíš svoj návrh";
@@ -123,22 +123,19 @@ function tik(){
 
 $("anketa").onsubmit = async e => {
   e.preventDefault();
-  const meno = $("meno").value.trim().toLowerCase().replaceAll("/","-"), pin = $("pin").value;
+  const meno = $("meno").value.trim().toLowerCase().replaceAll("/","-");
   if(!meno || meno.startsWith(".") || meno.startsWith("__")) return msg("Zvoľ iné meno.");
   const o = {};
   for(const q of S.otazky){
     const vyber = new FormData(e.target).getAll(q.id).map(v => v==="Iné" ? $("ine_"+q.id).value.trim() : v);
-    if(!vyber.length || vyber.includes("")) return msg("Vyber odpoveď alebo doplň svoj návrh: "+q.text);
+    if((!vyber.length && !q.nepovinne) || vyber.includes("")) return msg("Vyber odpoveď alebo doplň svoj návrh: "+q.text);
     o[q.id] = vyber;
   }
   msg("Posielam…");
-  // Nové meno sa zaregistruje; pri existujúcom toto databáza odmietne
-  await F.setDoc(F.doc(db,"players",meno),{pin}).catch(()=>{});
-  const b = F.writeBatch(db);
-  b.set(F.doc(kolo,"kluce",meno),{pin,t:F.serverTimestamp()});
-  b.set(F.doc(hlasy,meno),{o,koment:$("koment").value.trim()});
-  try{ await b.commit(); msg("Hlas je uložený. Do konca kola ho môžeš zmeniť."); }
-  catch(x){ msg("Hlas neprešiel. Meno už má iný PIN, alebo sa kolo skončilo."); }
+  try{
+    await F.setDoc(F.doc(hlasy,meno),{uid:auth.currentUser.uid,o,koment:$("koment").value.trim()});
+    msg("Hlas je uložený. Do konca kola ho môžeš zmeniť.");
+  }catch(x){ msg("Hlas neprešiel. Meno už používa niekto iný, alebo sa kolo skončilo."); }
 };
 
 // Sčíta hlasy; remízy rozhodne žreb, ktorý sa uloží ku kolu
@@ -149,6 +146,7 @@ function spocitaj(docs, zreby){
     const max = Math.max(0,...Object.values(n));
     const top = Object.keys(n).filter(k=>n[k]===max).sort();
     let vitaz = top.length===1 ? top[0] : zreby[q.id];
+    if(q.vsetko) return {q,n,top:[],vitaz:Object.keys(n).join(", ") || "nič"};
     return {q,n,top,vitaz};
   });
 }
@@ -165,14 +163,14 @@ async function ukaz(){
     const kto = el("div","",box,"list"); el("strong","Kto ako hlasoval",kto);
     h.docs.forEach(d=>{
       const r = el("div","",kto); el("b",d.id,r,"meno");
-      r.append(": "+S.otazky.map(q=>[].concat(d.data().o[q.id] ?? []).join(" + ")).join(", ")+(d.data().koment ? ` („${d.data().koment}“)` : ""));
+      r.append(": "+S.otazky.filter(q=>!q.vsetko).map(q=>[].concat(d.data().o[q.id] ?? []).join(" + ")).join(", ")+(d.data().koment ? ` („${d.data().koment}“)` : ""));
     });
   }catch(e){ ukazane=false; }
 }
 
 const chyba = e => msg("Nepodarilo sa: "+(e.code||e.message));
 $("login").onclick = () => A.signInWithPopup(auth,new A.GoogleAuthProvider()).then(()=>msg("Prihlásený.")).catch(chyba);
-$("start").onclick = () => F.setDoc(kolo,{koniec:F.Timestamp.fromMillis(Date.now()+864e5)}).then(()=>msg("Kolo beží.")).catch(chyba);
+$("start").onclick = () => F.setDoc(kolo,{koniec:F.Timestamp.fromMillis(Date.now()+(S.hodiny||24)*36e5)}).then(()=>msg("Kolo beží.")).catch(chyba);
 $("stop").onclick = () => F.updateDoc(kolo,{koniec:F.Timestamp.now()}).then(()=>msg("Kolo ukončené.")).catch(chyba);
 $("kopia").onclick = async () => {
   try{
@@ -182,7 +180,7 @@ $("kopia").onclick = async () => {
     for(const x of v) if(x.top.length>1 && !x.vitaz) x.vitaz = zreby[x.q.id] = x.top[Math.floor(Math.random()*x.top.length)];
     await F.updateDoc(kolo,{zreby});
     const t = `Výsledok kola ${S.kolo} (hlasovalo ${h.size}):\n` +
-      v.map(x=>`${x.q.text} ${x.vitaz||"bez hlasov"}`).join("\n") + "\n\nKomentáre:\n" +
+      v.map(x=>`${x.q.text} ${x.vitaz||"bez hlasov"}`).join("\n") + "\n\nNápady:\n" +
       h.docs.filter(d=>d.data().koment).map(d=>`${d.id}: ${d.data().koment}`).join("\n");
     $("vypis").textContent = t; $("vypis").hidden = false; ukazane=false;
     await navigator.clipboard.writeText(t).then(()=>msg("Skopírované.")).catch(()=>msg("Text skopíruj ručne."));
