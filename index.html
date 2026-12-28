@@ -4,21 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spoločná hra</title>
-<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Manrope:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--stol:#17362f;--list:#eef0e6;--atrament:#14201c;--kocka:#f0b429;--zle:#9c2f24}
+:root{--noc:#1b1036;--plocha:#2a1b50;--text:#f4efff;--tlmene:#bcaee0;--zlato:#ffc53d;--koral:#ff5d73}
 *{box-sizing:border-box}
-body{margin:0;background:var(--stol);color:var(--list);font:18px/1.55 Alegreya,Georgia,serif}
-main{max-width:640px;margin:auto;padding:24px 16px 60px}
-h1{font-size:2.2rem;line-height:1.1;margin:0 0 8px}
-#cas{color:var(--kocka);font-weight:900;font-size:1.6rem;font-variant-numeric:tabular-nums;margin:16px 0}
-.list{background:var(--list);color:var(--atrament);padding:14px 16px;margin:12px 0;border:0;border-radius:2px}
-legend{float:left;width:100%;font-weight:700;font-size:1.2rem;padding:0;margin-bottom:6px}
-label{display:block;clear:both;padding:5px 0}
-input:not([type=radio]),textarea{width:100%;font:inherit;padding:8px;border:1px solid #7d8a84;background:#fff;color:var(--atrament)}
-button{font:700 1.05rem Alegreya,Georgia,serif;background:var(--kocka);color:var(--atrament);border:0;padding:11px 20px;margin:4px 6px 4px 0;cursor:pointer}
-:focus-visible{outline:3px solid var(--kocka);outline-offset:2px}
-#hlaska{font-weight:700;min-height:1.5em}
+body{margin:0;background:radial-gradient(90% 55% at 80% 0,#5b2a86 0,transparent 70%),var(--noc) fixed;color:var(--text);font:17px/1.6 Manrope,system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding:28px 18px 70px}
+h1{font:800 clamp(2rem,9vw,3.6rem)/1.08 Unbounded,system-ui,sans-serif;margin:8px 0 18px}
+h2,legend,strong{font:500 1.15rem/1.35 Unbounded,system-ui,sans-serif}
+.kocka{width:84px;float:right;margin:0 0 8px 12px;transform:rotate(12deg)}
+ol{padding-left:1.3em;margin:24px 0}li{margin:8px 0;padding-left:6px}li::marker{color:var(--zlato);font:800 1.2rem Unbounded,sans-serif}
+#cas{font:800 1.5rem Unbounded,system-ui,sans-serif;color:var(--zlato);font-variant-numeric:tabular-nums;border-block:2px solid #ffffff22;padding:16px 0;margin:28px 0}
+.list{display:block;background:var(--plocha);border:0;border-radius:18px;padding:20px;margin:16px 0;min-width:0}
+legend{float:left;width:100%;padding:0}
+.tip{clear:both;color:var(--tlmene);margin:0 0 10px;font-size:.9rem}
+.volby{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.volby label{position:relative;border:2px solid #ffffff33;border-radius:99px;padding:8px 16px;cursor:pointer}
+.volby input{position:absolute;opacity:0}
+.volby label:has(:checked){background:var(--zlato);border-color:var(--zlato);color:var(--noc);font-weight:700}
+.volby label:has(:focus-visible),button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+input:not([type=radio],[type=checkbox]),textarea{width:100%;font:inherit;background:var(--noc);color:var(--text);border:2px solid #ffffff33;border-radius:10px;padding:10px;margin:4px 0 10px}
+button{font:500 1rem Unbounded,system-ui,sans-serif;background:var(--koral);color:var(--noc);border:0;border-radius:99px;padding:14px 26px;margin:6px 8px 6px 0;cursor:pointer}
+#hlaska{font-weight:700;color:var(--zlato);min-height:1.5em}
 [hidden]{display:none!important}
 .meno{text-transform:capitalize}
 pre{white-space:pre-wrap;font:inherit}
@@ -26,7 +33,11 @@ pre{white-space:pre-wrap;font:inherit}
 </head>
 <body>
 <main>
-<h1 id="nadpis"></h1>
+<svg class="kocka" viewBox="0 0 100 110" aria-hidden="true"><path d="M50 3 96 29V81L50 107 4 81V29Z" fill="#ffc53d"/><path d="M50 22 82 76H18ZM50 3V22M96 29 50 22 4 29 18 76 4 81M96 29 82 76 96 81M18 76 50 107 82 76" fill="none" stroke="#1b1036" stroke-width="3" stroke-linejoin="round"/><text x="50" y="66" text-anchor="middle" font-size="24" font-weight="800" fill="#1b1036">20</text></svg>
+<h1 id="uvodNadpis"></h1>
+<p id="uvodText"></p>
+<ol id="kroky"></ol>
+<h2 id="nadpis"></h2>
 <p id="text"></p>
 <div id="cas">Načítavam…</div>
 <form id="anketa" hidden>
@@ -66,6 +77,9 @@ const kolo = F.doc(db,"rounds",S.kolo), hlasy = F.collection(kolo,"hlasy");
 const msg = t => $("hlaska").textContent = t;
 function el(tag,text,parent,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;parent.appendChild(e);return e}
 
+$("uvodNadpis").textContent = S.uvod.nadpis;
+$("uvodText").textContent = S.uvod.text;
+S.uvod.kroky.forEach(k => el("li",k,$("kroky")));
 $("nadpis").textContent = S.nadpis;
 $("text").textContent = S.text;
 $("spravca").hidden = location.hash !== "#spravca";
@@ -74,10 +88,12 @@ window.onhashchange = () => location.reload();
 for(const q of S.otazky){
   const f = el("fieldset","",$("otazky"),"list");
   el("legend",q.text,f);
+  el("p",q.viac ? "Môžeš vybrať aj viac možností." : "Vyber jednu.",f,"tip");
+  const vb = el("div","",f,"volby");
   for(const m of [...q.moznosti,"Iné"]){
-    const l = el("label","",f), r = document.createElement("input");
-    r.type="radio"; r.name=q.id; r.value=m; r.required=true;
-    l.append(r," "+m);
+    const l = el("label","",vb), r = document.createElement("input");
+    r.type = q.viac ? "checkbox" : "radio"; r.name=q.id; r.value=m; r.required=!q.viac;
+    l.append(r,m);
   }
   const i = el("input","",f); i.id="ine_"+q.id; i.maxLength=80; i.placeholder="Ak si vybral Iné, napíš svoj návrh";
 }
@@ -111,10 +127,9 @@ $("anketa").onsubmit = async e => {
   if(!meno || meno.startsWith(".") || meno.startsWith("__")) return msg("Zvoľ iné meno.");
   const o = {};
   for(const q of S.otazky){
-    let v = new FormData(e.target).get(q.id);
-    if(v==="Iné") v = $("ine_"+q.id).value.trim();
-    if(!v) return msg("Doplň svoj návrh pri otázke: "+q.text);
-    o[q.id] = v;
+    const vyber = new FormData(e.target).getAll(q.id).map(v => v==="Iné" ? $("ine_"+q.id).value.trim() : v);
+    if(!vyber.length || vyber.includes("")) return msg("Vyber odpoveď alebo doplň svoj návrh: "+q.text);
+    o[q.id] = vyber;
   }
   msg("Posielam…");
   // Nové meno sa zaregistruje; pri existujúcom toto databáza odmietne
@@ -130,7 +145,7 @@ $("anketa").onsubmit = async e => {
 function spocitaj(docs, zreby){
   return S.otazky.map(q => {
     const n = {};
-    docs.forEach(d => { const v = d.data().o[q.id]; if(v) n[v]=(n[v]||0)+1; });
+    docs.forEach(d => { for(const v of new Set([].concat(d.data().o[q.id] ?? []))) n[v]=(n[v]||0)+1; });
     const max = Math.max(0,...Object.values(n));
     const top = Object.keys(n).filter(k=>n[k]===max).sort();
     let vitaz = top.length===1 ? top[0] : zreby[q.id];
@@ -150,7 +165,7 @@ async function ukaz(){
     const kto = el("div","",box,"list"); el("strong","Kto ako hlasoval",kto);
     h.docs.forEach(d=>{
       const r = el("div","",kto); el("b",d.id,r,"meno");
-      r.append(": "+Object.values(d.data().o).join(", ")+(d.data().koment ? ` („${d.data().koment}“)` : ""));
+      r.append(": "+S.otazky.map(q=>[].concat(d.data().o[q.id] ?? []).join(" + ")).join(", ")+(d.data().koment ? ` („${d.data().koment}“)` : ""));
     });
   }catch(e){ ukazane=false; }
 }
