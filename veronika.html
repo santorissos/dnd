@@ -1,0 +1,36 @@
+<!doctype html><html lang="sk"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#091919">
+<title>Veronika a záhada voľného večera • Pri ohni</title>
+<meta name="description" content="Dve ankety. Jeden termín. Dva úplne odlišné vesmíry.">
+<link rel="stylesheet" href="tabor.css?v=6"><style>
+.card{background:radial-gradient(ellipse at 86% 0%,#42253f,transparent 50%),#19192c;border-color:#ad7383}
+.card h1{color:#fff1df;font-size:clamp(34px,3.8vw,48px)}
+.card small,#intro #pitch,#joke{color:#ffb6cd}
+#choices button:first-child{background:linear-gradient(115deg,#ffd2db,#ffac95);border-color:#ffb7bd}
+#roll{border-color:#be859d;color:#ffd2e6;background:#39293d}
+#intro p{margin:12px 0}
+.card article{padding:clamp(20px,2.7vw,35px)}
+#joke:empty{display:none}
+@media(max-width:780px){.card h1{font-size:32px}.card article{padding:19px 16px}}
+</style><body class="entrypage"><main class="card"><div class="scene"><div class="art"><img data-base="veronika" src="veronika.webp?v=6" alt="Dračica číta mangu pri ohni" width="960" height="1200"><canvas aria-hidden="true" width="960" height="1200" data-fire="0.5,0.91,0.27"></canvas></div><button type="button" class="pauseFire" aria-label="Pozastaviť oheň">Ⅱ</button></div><article>
+<div id="demo" hidden>Ukážka • Odpovede sa neodosielajú</div>
+<small>✿  第１話　 •　 EPIZÓDA 01</small>
+<h1>Veronika a záhada voľného večera</h1>
+<div id="intro"><p id="pitch">Dve ankety. Ten istý deň. Dva paralelné vesmíry.</p>
+<p>V tom mojom sa Andrej zdul, ty si bez neho nechcela hrať a Martin mal povinnosti.</p>
+<p>Potom si založila anketu ty. <strong>Na ten istý deň.</strong> Andrej mohol. Martin tiež.</p>
+<p>Veronika, naučíš ma to? Pri ohni vám držím dve miesta. Kým sa Andrej odduje, môžeš mi pošepkať, ako sa to kúzlo vyslovuje.  — Michal</p></div>
+<section id="choices">
+<button disabled><b>✿</b><span>Prisadnem si.<em>Andrejovi zatiaľ strážim miesto.</em></span></button>
+<button disabled><b>×</b><span>Túto epizódu vynechám.<em>Uvidíme sa v ďalšej sérii.</em></span></button>
+</section><p id="status" role="status"></p><footer id="hint"></footer><p id="error" hidden></p><button id="roll">✧ Prezradiť tajnú techniku</button><p id="joke" aria-live="polite"></p><p><a style="color:#ffdc90" href="./index.html">K ohňu →</a></p></article></main>
+<script src="pocasie.js?v=6"></script><script src="ohen.js?v=6"></script><script src="zvuk.js?v=6"></script><script src="spojenie.js?v=6"></script><script>const kind="veronika";
+const jokes=[
+'Technika tieňovej ankety! Skopíruj Michalov termín. Zmeň autora. Hotovo.',
+'Zakázané umenie čítania správ! Martin otvorí správu ešte v deň, keď ju dostane.',
+'Liečivé kúzlo na zdutie má dve slová. „Ideme spolu?“',
+'Časopriestorová trhlina! Medzi dvoma Martinovými povinnosťami sa otvoril celý večer.',
+'V ďalšej epizóde Michal zakladá anketu pod menom Veronika. Sledujte, kým si to Andrej nevšimne.'
+];
+let j=Math.floor(Math.random()*jokes.length);
+$('roll').onclick=()=>{$('joke').textContent=jokes[j++%jokes.length];$('joke').scrollIntoView({block:'nearest'})};
+const replies=['Veronika si prisadla. Andrej má vedľa nej voľné miesto.','Odpoveď sme prijali. Možno nabudúce.'];</script><script src="vstup.js?v=6"></script></body></html>

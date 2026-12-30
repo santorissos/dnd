@@ -91,7 +91,7 @@ function renderLog(){
  const list=[...messages,...arrivals].sort((a,b)=>ms(a.at)-ms(b.at)).map(m=>{
   if(m.arrival){
    const p=m.arrival;
-   const line={Martin:'Martin si našiel čas. Strážca ohňa zapisuje dátum do kroniky.',Andrej:'Andrej dorazil. Mestská hliadka preberá dohľad nad poriadkom.',Michal:'Michal rozložil oheň. Kto si prisadne?'}[p.name]||p.name+' · nová tvár pri ohni.';
+   const line={Veronika:'Veronika si prisadla. Martinovi sa práve uvoľnil večer.',Martin:'Martin si našiel čas. Strážca ohňa zapisuje dátum do kroniky.',Andrej:'Andrej dorazil. Mestská hliadka preberá dohľad nad poriadkom.',Michal:'Michal rozložil oheň. Kto si prisadne?'}[p.name]||p.name+' · nová tvár pri ohni.';
    return E('p','✦  '+line+'  ·  '+time(m.at),'arrival')
   }
   const item=E('div','','message'+(m.by===uid()?' mine':'')),box=E('div'),body=E('div','','body');
@@ -167,7 +167,7 @@ function managePeople(){
   if(m.id!==uid()){
    const revoke=async recover=>{
     if(!confirm((recover?'Zrušiť starý prístup a vydať novú pozvánku pre ':'Odobrať prístup pre ')+m.name+'? Doterajšie správy zostanú v chate.'))return;
-    const kind=['martin','andrej'].find(k=>names[k]===m.name)||'host';
+    const kind=['martin','andrej','veronika'].find(k=>names[k]===m.name)||'host';
     const data={name:m.name,title:m.title,avatar:m.avatar,kind,until:demo?Date.now()+172800000:F.Timestamp.fromMillis(Date.now()+172800000),state:'open',created:stamp()};
     if(demo){memory.delete('party/'+m.id);memory.delete('presence/'+m.id);if(recover)memory.set('tickets/'+token(),data);notify()}
     else{const batch=F.writeBatch(db);batch.delete(ref('party/'+m.id));batch.delete(ref('presence/'+m.id));if(recover)batch.set(ref('tickets/'+token()),data);await batch.commit()}
@@ -181,7 +181,7 @@ function initAdmin(){
  $('boss').hidden=false;
  $('kind').onchange=()=>{
   const k=$('kind').value;$('person').readOnly=k!=='host';$('person').value=k==='host'?'':names[k];
-  $('title').value={martin:'Pán nekonečných povinností',andrej:'Strážca urazenej cti',host:'Hosť'}[k]
+  $('title').value={martin:'Pán nekonečných povinností',andrej:'Strážca urazenej cti',veronika:'Majsterka paralelných ankiet',host:'Hosť'}[k]
  };$('kind').onchange();
  $('ticket').onsubmit=act(async()=>{
   const name=$('person').value.trim(),title=$('title').value.trim(),kind=$('kind').value;
@@ -190,7 +190,7 @@ function initAdmin(){
   if([...party,...pending].some(p=>p.name.toLowerCase()===name.toLowerCase()))throw Error('Toto meno už má člen alebo čakajúca pozvánka. Použi existujúci odkaz alebo obnov prístup.');
   if(party.length+pending.length>=5)throw Error('Päť miest je obsadených alebo rezervovaných. Zruš nepotrebnú pozvánku.');
   const expires=Date.now()+Number($('duration').value)*3600000;
-  await put('tickets/'+token(),{kind,name,title,avatar:kind==='host'?'🐺':kind,state:'open',created:stamp(),until:demo?expires:F.Timestamp.fromMillis(expires)});
+  await put('tickets/'+token(),{kind,name,title,avatar:kind==='host'?'🐺':kind==='veronika'?'🦊':kind,state:'open',created:stamp(),until:demo?expires:F.Timestamp.fromMillis(expires)});
   toast('Pozvánka pripravená pod formulárom.')
  });
  watch('tickets',rows=>{tickets=rows;renderTickets()});
