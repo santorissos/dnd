@@ -42,6 +42,8 @@ function preview(){
   memory.set('party/'+id,{name,title,avatar,joined:now-86400000});if(id!=='t')memory.set('presence/'+id,{seen:now})
  }
  ;[['m','Čo by vás bavilo? Chcete niečo písať spolu, vyraziť na výpravu alebo skúsiť niečo úplne iné?'],['a','Ja si svoje hlášky napíšem sám. Michal, ty hlavne príď. 😂'],['t','Dajte mi chvíľu, dočítam si správy.'],['m','Tak to stihnem ešte narúbať drevo. Keď sa dohodneme, pripnem sem zhrnutie.']].forEach(([by,body],i)=>memory.set('tavern/'+i,{by,name:memory.get('party/'+by).name,body,at:now-(5-i)*65000,reactions:i===1?{m:'😂'}:{},pin:false,reply:''}));
+ memory.set('ideas/one',{category:'game',by:'a',name:'Andrej',at:now-7200000,status:'new',votes:{t:true},body:'Čo keby sme si na začiatku každého stretnutia krátko pripomenuli, kde sme minule skončili?'});
+ memory.set('ideas/two',{category:'web',by:'t',name:'Martin',at:now-86400000,status:'planned',votes:{a:true,m:true},body:'Hodila by sa anketa na výber termínu. Tentoraz aj zahlasujem.'});
  me={id:'m',...memory.get('party/m')}
 }
 function jump(target){
@@ -49,6 +51,7 @@ function jump(target){
  $('error').hidden=true;tab=target;document.querySelectorAll('.workspace section').forEach(el=>el.hidden=el.id!==tab);
  document.querySelectorAll('[data-tab]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.tab===tab)));
  if(tab==='chat'){bottom();markRead()}
+ if(tab==='ideas')openIdeas();
  if(tab==='manage')renderTickets()
 }
 function person(m){

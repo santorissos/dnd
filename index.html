@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101a1c"><meta name="robots" content="noindex"><title>Pri ohni</title>
-<link rel="stylesheet" href="tabor.css?v=8">
+<link rel="stylesheet" href="tabor.css?v=10">
 <meta name="apple-mobile-web-app-title" content="Dračí sabotéri">
 <meta name="application-name" content="Dračí sabotéri">
 <link rel="manifest" href="tabor.webmanifest?v=4">
@@ -20,9 +20,10 @@
 </main>
 <main id="app" hidden>
  <div id="preview" hidden>Ukážka so skúšobnými údajmi · Zmeny sa neukladajú. <a href="./index.html">Odísť</a></div>
- <header><div class="brand"><svg viewBox="0 0 64 68" fill="none" aria-hidden="true"><path stroke="#EDAF6C" stroke-width="1.8" d="M32 2 59 17v34L32 66 5 51V17Z"/><path fill="#ff9246" d="M32 47C12 47 15 32 22 24q0 7 4 7c-3-7 9-11 5-20 12 7 6 15 11 18q3-3 2-6c8 12 3 24-12 24Z"/><path fill="#ffe1a0" d="M32 47q-10-2-5-11l2 3q5-6 4-10c7 7 7 15-1 18"/><path stroke="#ffce88" stroke-width="3" stroke-linecap="round" d="m19 48 25 7M20 55l25-7"/></svg><div><small>NOČNÝ TÁBOR</small><h1>Pri ohni</h1></div></div><button id="self"></button></header>
+ <header><div class="brand"><img src="drak-d20-192.png" width="64" height="64" alt=""><div><small>NOČNÝ TÁBOR</small><h1>Pri ohni</h1></div></div><button id="self"></button></header>
  <nav id="nav">
  <button data-tab="chat">Ohnisko <b id="unread"></b></button>
+ <button data-tab="ideas">Nápady</button>
  <button data-tab="people">Priatelia</button>
  <button data-tab="manage" hidden id="boss">Správca</button>
  </nav>
@@ -39,6 +40,21 @@
  <div class="compose"><textarea id="msg" rows="2" required maxlength="1200" aria-label="Správa" placeholder="Napíš ostatným…"></textarea>
  <button type="button" id="emojiOpen" aria-label="Vlož smajlíka">🙂</button><button class="gold" aria-label="Odoslať">Poslať ➤</button></div>
  <div id="mentions"></div></form></section>
+ <section id="ideas" hidden>
+ <small>✦ DRAČÍ SABOTÉRI</small><h2>Nápady družiny</h2>
+ <p>Čo by si chcel vylepšiť? Návrhy vidí len naša partia.</p>
+ <form id="ideaForm">
+ <label for="ideaBody">Tvoj návrh</label>
+ <textarea id="ideaBody" rows="3" maxlength="1000" required placeholder="Bolo by fajn, keby…"></textarea>
+ <div class="ideaActions"><select id="ideaCategory" aria-label="Oblasť návrhu"><option value="game">Hra</option><option value="web">Web</option></select>
+ <button class="gold" id="ideaSave">Pridať nápad</button><button type="button" class="plain" id="ideaCancel" hidden>Zrušiť</button></div>
+ </form>
+ <div class="ideaFilters">
+ <select id="ideaFilter" aria-label="Filtrovať podľa oblasti"><option value="all">Hra aj web</option><option value="game">Hra</option><option value="web">Web</option></select>
+ <select id="ideaStatus" aria-label="Filtrovať podľa stavu"><option value="all">Všetky stavy</option><option value="new">Nové</option><option value="planned">V pláne</option><option value="done">Hotovo</option></select>
+ </div>
+ <div id="ideaList"><p>Načítavam nápady…</p></div>
+ </section>
  <section id="people" hidden><h2>Priatelia</h2><p>Bodka označuje aktivitu v posledných dvoch minútach.</p><div id="team"></div></section>
  <section id="profile" hidden><h2>Môj profil</h2><div id="account"></div>
 <details id="shortcut" class="box"><summary><img src="drak-d20-192.png" alt="" width="34" height="34">Pridať na plochu</summary>
@@ -63,4 +79,4 @@
 </main>
 <dialog id="portrait" aria-labelledby="portraitName"><form method="dialog"><button aria-label="Zavrieť portrét">✕</button></form><div id="portraitArt"></div><h2 id="portraitName"></h2><p id="portraitTitle"></p></dialog>
 <dialog id="emojiPicker" aria-labelledby="emojiTitle"><div class="row"><h3 id="emojiTitle"></h3><button type="button" id="emojiClose" aria-label="Zavrieť">✕</button></div><div id="emojiList"></div></dialog>
-<script src="pocasie.js?v=6"></script><script src="ohen.js?v=5"></script><script src="zvuk.js?v=5"></script><script src="spojenie.js?v=7"></script><script src="tabor.js?v=10"></script></body></html>
+<script src="pocasie.js?v=6"></script><script src="ohen.js?v=5"></script><script src="zvuk.js?v=5"></script><script src="spojenie.js?v=7"></script><script src="napady.js?v=1"></script><script src="tabor.js?v=11"></script></body></html>
