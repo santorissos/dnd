@@ -1,62 +1,53 @@
 <!doctype html>
-<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101a1c"><meta name="robots" content="noindex"><title>Krčma U Zdutého draka</title>
-<link rel="stylesheet" href="krcma.css"></head>
+<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101a1c"><meta name="robots" content="noindex"><title>Pri ohni</title>
+<link rel="stylesheet" href="tabor.css?v=5"></head>
 <body>
 <div id="error" role="alert" hidden onclick="this.hidden=true"></div>
 <div id="toast" role="status" hidden></div>
 <main id="gate">
- <div class="door"></div><article><small>✦ &nbsp; HOSTINEC PRE DOBRODRUHOV &nbsp; ✦</small>
- <h1>U Zdutého draka</h1>
- <p id="entry">Hostinský kontroluje zoznam hostí…</p>
+ <div class="scene"><div class="art"><img data-base="camp" src="camp.webp?v=5" alt="Ohnisko medzi stanom a jazerom pod hviezdami" width="960" height="640"><canvas aria-hidden="true" width="960" height="640" data-fire="0.5,0.767,0.238"></canvas></div><button type="button" class="pauseFire" aria-label="Pozastaviť oheň">Ⅱ</button></div><article><small>✦ &nbsp; POZVANIE K OHŇU &nbsp; ✦</small>
+ <h1>Pri ohni</h1>
+ <p id="entry">Strážca ohňa kontroluje zoznam hostí…</p>
  <button id="login" class="gold" disabled>Prihlásiť sa cez Google</button>
  <button hidden id="switch">Odhlásiť účet</button>
- <p><a href="#ukazka">Nazrieť do krčmy nanečisto →</a></p>
- <noscript>Na fungovanie krčmy zapni JavaScript.</noscript></article>
+ <p><a href="#ukazka">Vyskúšať ukážku →</a></p>
+ <noscript>Na vstup do tábora zapni JavaScript.</noscript></article>
 </main>
 <main id="app" hidden>
  <div id="preview" hidden>Ukážka so skúšobnými údajmi · Zmeny sa neukladajú. <a href="./index.html">Odísť</a></div>
- <header><div><small>✦ &nbsp; KRČMA &nbsp; ✦</small><h1>U Zdutého draka</h1></div><button id="self"></button></header>
+ <header><div class="brand"><svg viewBox="0 0 64 68" fill="none" aria-hidden="true"><path stroke="#EDAF6C" stroke-width="1.8" d="M32 2 59 17v34L32 66 5 51V17Z"/><path fill="#ff9246" d="M32 47C12 47 15 32 22 24q0 7 4 7c-3-7 9-11 5-20 12 7 6 15 11 18q3-3 2-6c8 12 3 24-12 24Z"/><path fill="#ffe1a0" d="M32 47q-10-2-5-11l2 3q5-6 4-10c7 7 7 15-1 18"/><path stroke="#ffce88" stroke-width="3" stroke-linecap="round" d="m19 48 25 7M20 55l25-7"/></svg><div><small>NOČNÝ TÁBOR</small><h1>Pri ohni</h1></div></div><button id="self"></button></header>
  <nav id="nav">
- <button data-tab="chat">Krčma <b id="unread"></b></button>
- <button data-tab="poll">Ankety</button><button data-tab="people">Družina</button>
- <button data-tab="game">Príbeh</button><button data-tab="manage" hidden id="boss">Správca</button>
+ <button data-tab="chat">Ohnisko <b id="unread"></b></button>
+ <button data-tab="people">Priatelia</button>
+ <button data-tab="manage" hidden id="boss">Správca</button>
  </nav>
  <div class="layout"><aside>
- <div class="painting"><div><small>ODKAZ HOSTINSKÉHO</small><p id="notice"></p></div></div>
- <div class="panel roster"><div class="row"><h3>Pri stole</h3><span id="count"></span></div><div id="members"></div></div>
+ <div class="painting"><div class="scene"><div class="art"><img data-base="camp" src="camp.webp?v=5" alt="Ohnisko medzi stanom a jazerom pod hviezdami" width="960" height="640"><canvas aria-hidden="true" width="960" height="640" data-fire="0.5,0.767,0.238"></canvas></div><button type="button" class="pauseFire" aria-label="Pozastaviť oheň">Ⅱ</button></div><div class="letter"><small>ODKAZ PRI OHNI</small><p id="notice"></p></div></div>
+ <div class="panel roster"><div class="row"><h3>V tábore</h3><span id="count"></span></div><div id="members"></div></div>
  </aside>
  <div class="panel workspace">
  <section id="chat">
- <div class="row heading"><h2>Pri kozube</h2><button class="plain" id="older">Staršie správy ↑</button></div>
+ <div class="row heading"><h2>Rozhovor pri ohni</h2><button class="plain" id="older">Staršie správy ↑</button></div>
  <div id="pins"></div><div id="log" tabindex="0" aria-label="História správ"></div>
  <button id="down" hidden>Nové správy ↓</button><div id="typing"></div>
  <form id="send"><div id="quote" hidden></div>
- <div class="compose"><textarea id="msg" rows="2" required maxlength="1200" aria-label="Správa" placeholder="Napíš družine…"></textarea>
+ <div class="compose"><textarea id="msg" rows="2" required maxlength="1200" aria-label="Správa" placeholder="Napíš ostatným…"></textarea>
  <button class="gold" aria-label="Odoslať">Poslať ➤</button></div>
  <div id="mentions"></div></form></section>
- <section id="poll" hidden><h2>Nástenka</h2>
- <form id="newpoll" hidden class="box"><h3>Nová anketa</h3>
- <label>Otázka<input id="question" required maxlength="140" placeholder="Čo budeme hrať?"></label>
- <label>Možnosti, každá na vlastnom riadku<textarea id="options" required rows="3" placeholder="Klasické fantasy&#10;Temné fantasy"></textarea></label>
- <label><input id="extra" type="checkbox" checked> Každý člen môže pridať jeden návrh</label>
- <button class="gold">Zverejniť anketu</button></form>
- <p>Hlasy sú verejné v rámci družiny. Kliknutím hlasuješ alebo zmeníš svoj hlas.</p>
- <div id="polls"></div></section>
- <section id="people" hidden><h2>Družina</h2><p>Bodka označuje aktivitu v posledných dvoch minútach.</p><div id="team"></div></section>
- <section id="game" hidden><h2>Prvé dobrodružstvo</h2><div class="story"></div><h3>Družina sa ešte len schádza.</h3><p>Kým hostinský nájde mapu, dohodnite sa na žánri, tempe a pravidlách pri stole.</p><button class="gold" id="toPoll">Prejsť na ankety</button></section>
+ <section id="people" hidden><h2>Priatelia</h2><p>Bodka označuje aktivitu v posledných dvoch minútach.</p><div id="team"></div></section>
  <section id="profile" hidden><h2>Môj profil</h2><div id="account"></div><h3>Vyber si podobizeň</h3><div id="faces"></div><p id="identity"></p><button id="link" class="gold">Prepojiť s Google účtom</button> <button id="out">Odhlásiť sa</button></section>
- <section id="manage" hidden><h2>Správa krčmy</h2>
+ <section id="manage" hidden><h2>Správa tábora</h2>
  <form id="ticket" class="box"><h3>Nová pozvánka</h3>
  <label>Vzor<select id="kind"><option value="martin">Martin · dračia pošta</option><option value="andrej">Andrej · mestská hliadka</option><option value="host">Ďalší hosť</option></select></label>
  <label>Meno<input id="person" maxlength="24" required></label>
  <label>Titul<input id="title" maxlength="60" required></label>
  <label>Platnosť<select id="duration"><option value="48">48 hodín</option><option value="168">7 dní</option><option value="24">24 hodín</option></select></label>
  <button class="gold">Vytvoriť osobný odkaz</button></form>
- <p>Pošli ho len pozvanému. Prvý človek, ktorý odpovie, odkaz spotrebuje.</p><div id="tickets"></div>
- <form id="announce" class="box"><label>Odkaz hostinského<textarea id="news" required maxlength="220"></textarea></label><button>Uložiť odkaz</button></form>
- <h3>Členovia a prístupy</h3><div id="accounts"></div>
- <details><summary>Pôvodné hlasovania</summary><p>Staré odpovede samy nevytvoria členstvo.</p><div id="legacy"></div><a href="povodna.html#spravca">Pôvodná anketa →</a></details>
+ <p>Pošli celý odkaz súkromne. Po prijatí alebo odmietnutí sa nedá použiť znova.</p><div id="tickets"></div>
+ <form id="announce" class="box"><label>Odkaz pri ohni<textarea id="news" required maxlength="220"></textarea></label><button>Uložiť odkaz</button></form>
+ <h3>Hostia a prístupy</h3><div id="accounts"></div>
+
  </section>
  </div></div>
 </main>
-<script src="spojenie.js"></script><script src="krcma.js"></script></body></html>
+<script src="pocasie.js?v=5"></script><script src="ohen.js?v=5"></script><script src="zvuk.js?v=5"></script><script src="spojenie.js?v=5"></script><script src="tabor.js?v=5"></script></body></html>

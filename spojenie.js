@@ -2,12 +2,6 @@
 const $=id=>document.getElementById(id), demo=location.hash==='#ukazka'||location.protocol==='file:';
 const names={martin:'Martin',andrej:'Andrej',host:'Michal'};
 const pictures=['host','andrej','martin','🐺','🐉','🦉','🦊','🐻','🧙','🧝','🛡️'];
-const roles=['hráč','hráč','pozorovateľ','odmietnuté'];
-const answers={
- martin:['Idem do toho!','Baví ma to, len nemám čas.','Budem len sledovať.','Teraz vynechám.'],
- andrej:['Idem hrať. Vec uzatváram.','Idem, ale stále som zdutý.','Zatiaľ len dohliadnem na poriadok.','Tentoraz vynechám.'],
- host:['Idem hrať!','Pridám sa, keď budem stíhať.','Budem len sledovať.','Teraz vynechám.']
-};
 let A,F,auth,db,user,admin=false;
 const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),v=>v.toString(16).padStart(2,'0')).join('');
 const stamp=()=>demo?Date.now():F.serverTimestamp(),ms=x=>x?.toMillis?.()??x??Date.now();
@@ -48,7 +42,7 @@ async function redeem(key,choice){
   const dest=ref('tickets/'+key), profile=ref('party/'+id);
   const t=unpack(await tx.get(dest));
   if(!t||t.state!=='open'||ms(t.until)<=Date.now())throw Error('Pozvánka už neplatí. Požiadaj Michala o novú.');
-  if((await tx.get(profile)).exists())throw Error('Už si členom družiny. Prejdi do krčmy.');
+  if((await tx.get(profile)).exists())throw Error('Už si pri ohni. Prejdi k ohňu.');
   tx.update(dest,{by:id,state:choice===3?'no':'yes',choice,at:stamp()});
   if(choice!==3)tx.set(profile,{name:t.name,title:t.title,avatar:t.avatar,joined:stamp(),ticket:key})
  })
