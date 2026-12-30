@@ -93,7 +93,7 @@ function markRead(){
   if(!demo)try{localStorage.setItem('drak-'+uid(),String(seen))}catch{}
  }
  const n=messages.filter(m=>m.by!==uid()&&ms(m.at)>seen).length;
- $('unread').textContent=n?String(n):'';document.title=(n?'('+n+') ':'')+'Pri ohni'
+ $('unread').textContent=n?String(n):'';document.title=(n?'('+n+') ':'')+'Dračí Sabotéri'
 }
 function react(m,symbol){
  const updated=d=>({...d.reactions,[uid()]:d.reactions[uid()]===symbol?'':symbol});
