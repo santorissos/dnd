@@ -56,6 +56,15 @@
  </section>
  <section id="people" hidden><h2>Priatelia</h2><p>Bodka označuje aktivitu v posledných dvoch minútach.</p><div id="team"></div></section>
  <section id="profile" hidden><h2>Môj profil</h2><div id="account"></div>
+<div class="box" id="pushPanel" hidden>
+<h3>Upozornenia v telefóne</h3>
+<p>Drak ťa upozorní na nové správy aj pri zatvorenom webe. Meno a text zostanú v chate.</p>
+<label><input type="checkbox" id="pushIdeas"> Aj nové nápady</label>
+<label><input type="checkbox" id="pushQuiet"> Nočný pokoj od 22.00 do 8.00 (slovenský čas)</label>
+<button type="button" class="gold" id="pushToggle">Zapnúť upozornenia</button>
+<button type="button" id="pushSave" hidden>Uložiť voľby</button>
+<button type="button" id="pushTest" hidden>Vyskúšať</button>
+<p id="pushInfo" role="status"></p></div>
 <details id="shortcut" class="box"><summary><img src="drak-d20-192.png" alt="" width="34" height="34">Pridať na plochu</summary>
 <p>Na ploche hľadaj draka s názvom <strong>Dračí Sabotéri</strong>.</p>
 <p id="installWarning" hidden>Ak si chceš prístup zachovať aj v samostatnej aplikácii, odporúčam najprv prepojiť Google účet nižšie.</p>
@@ -78,4 +87,4 @@
 </main>
 <dialog id="portrait" aria-labelledby="portraitName"><form method="dialog"><button aria-label="Zavrieť portrét">✕</button></form><div id="portraitArt"></div><h2 id="portraitName"></h2><p id="portraitTitle"></p></dialog>
 <dialog id="emojiPicker" aria-labelledby="emojiTitle"><div class="row"><h3 id="emojiTitle"></h3><button type="button" id="emojiClose" aria-label="Zavrieť">✕</button></div><div id="emojiList"></div></dialog>
-<script src="pocasie.js?v=8"></script><script src="ohen.js?v=5"></script><script src="zvuk.js?v=5"></script><script src="spojenie.js?v=8"></script><script src="napady.js?v=1"></script><script src="tabor.js?v=12"></script></body></html>
+<script src="pocasie.js?v=8"></script><script src="ohen.js?v=5"></script><script src="zvuk.js?v=5"></script><script src="spojenie.js?v=8"></script><script src="push-config.js?v=1"></script><script src="push.js?v=1"></script><script src="napady.js?v=2"></script><script src="tabor.js?v=13"></script></body></html>

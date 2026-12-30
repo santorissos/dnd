@@ -83,7 +83,7 @@ function profile(){
  $('installWarning').hidden=demo||!user.isAnonymous;
  $('identity').textContent=demo?'Skúšobný profil.':user.isAnonymous?'Prístup je uložený len v tomto prehliadači. Pred zmenou zariadenia si prepoj Google účet.':'Prihlásenie cez Google · '+user.email;
  $('link').hidden=demo||!user.isAnonymous;$('out').hidden=demo||user.isAnonymous;
- $('link').onclick=act(()=>google(true));$('out').onclick=act(async()=>{await A.signOut(auth);location.replace('./index.html');location.reload()})
+ $('link').onclick=act(()=>google(true));$('out').onclick=act(async()=>{await window.campPush?.disable().catch(()=>{});await A.signOut(auth);location.replace('./index.html');location.reload()})
 }
 function bottom(){const l=$('log');l.scrollTop=l.scrollHeight;$('down').hidden=true}
 function near(){const l=$('log');return l.scrollHeight-l.scrollTop-l.clientHeight<75}
@@ -166,7 +166,7 @@ function loadLog(){
  unsub();let first=true;
  unsub=watch('tavern',rows=>{
   let l=$('log'),height=l.scrollHeight,top=l.scrollTop,wasNear=near(),last=messages.at(-1)?.id;
-  if(!first&&ringEnabled&&document.hidden&&Date.now()-lastRing>3500){
+  if(!first&&!window.campPush?.active()&&ringEnabled&&document.hidden&&Date.now()-lastRing>3500){
    const known=new Set(messages.map(m=>m.id)),latest=ms(messages.at(-1)?.at??0);
    if(rows.some(m=>m.by!==uid()&&!known.has(m.id)&&ms(m.at)>=latest)){
     lastRing=Date.now();ring()
@@ -231,7 +231,7 @@ function initChat(){
   const m=$('msg'),body=m.value.trim();if(!body)return;
   const b=$('send').querySelector('button.gold');if(m.readOnly)return;
   b.disabled=m.readOnly=true;
-  try{await put('tavern/'+token(),{by:uid(),body,name:me.name,reply:quote,reactions:{},pin:false,at:stamp()});m.value='';cancelQuote();bottom();pulse()}
+  try{const id=token();await put('tavern/'+id,{by:uid(),body,name:me.name,reply:quote,reactions:{},pin:false,at:stamp()});window.campPush?.publish('tavern',id);m.value='';cancelQuote();bottom();pulse()}
   finally{b.disabled=m.readOnly=false;m.focus()}
  });
  watch('tavern',rows=>{pins=rows;clear('pins',...pins.map(m=>E('div','⚑ '+m.name+' · '+m.body)))},'pin');
@@ -307,6 +307,8 @@ function enter(){
  watch('presence',rows=>{presence=rows;roster()});pulse();setInterval(()=>pulse(),90000);setInterval(roster,5000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){pulse();markRead()}});
  initChat();
+ window.campPush?.init().catch(()=>{});
+ if(location.hash==='#napady'){history.replaceState(null,'',location.pathname+location.search);jump('ideas')}
 }
 async function boot(){
  window.onhashchange=()=>location.reload();

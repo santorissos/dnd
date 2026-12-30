@@ -18,7 +18,7 @@ function openIdeas(){
    if(editingIdea){
     if(demo)await put('ideas/'+editingIdea,data,true);
     else await F.updateDoc(ref('ideas/'+editingIdea),data)
-   }else await put('ideas/'+token(),{...data,by:uid(),name:me.name,at:stamp(),status:'new',votes:{}});
+   }else {const id=token();await put('ideas/'+id,{...data,by:uid(),name:me.name,at:stamp(),status:'new',votes:{}});window.campPush?.publish('ideas',id);}
    $('ideaFilter').value='all';$('ideaStatus').value='all';resetIdea();renderIdeas();toast('Nápad je na nástenke.')
   }finally{body.readOnly=false;category.disabled=$('ideaCancel').disabled=false}
  });
