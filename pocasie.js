@@ -100,7 +100,7 @@ function paint(){
   e.img.style.filter=filter;e.scene.style.setProperty('--dusk',twilight*.36);
   e.scene.style.setProperty('--blue',nightArt?0:(1-sun)*.49);
   e.scene.style.setProperty('--mist',sky==='fog'?.42:stormy?.15:sky==='part'?.05:0);
-  e.top.textContent='Banská Štiavnica · '+clock.format(d);
+  e.top.textContent=clock.format(d);
   e.detail.textContent=seasons[seasonName]+' · '+times[p]+' · '+text;
   e.scene.title=weather&&!manual?'Údaje pre '+clock.format(weather.time*1000)+' · vietor '+Math.round(weather.wind_speed_10m)+' km/h':'';
   swap(e,key)

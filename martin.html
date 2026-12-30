@@ -10,7 +10,7 @@
  <button disabled><b>✦</b><span>Prisadnem si.<em>Práve som dočítal správu. Dnes dokážem všetko.</em></span></button>
  <button disabled><b>×</b><span>Teraz vynechám.<em>Ale uznaj, že som odpísal.</em></span></button>
  </section><p id="status" role="status"></p><footer id="hint"></footer><p id="error" hidden></p><button id="roll">⚄ Vylosovať výhovorku len pre istotu</button><p id="joke" aria-live="polite"></p><p><a style="color:#ffdc90" href="./index.html">K ohňu →</a></p></article></main>
-<script src="pocasie.js?v=5"></script><script src="ohen.js?v=5"></script><script src="zvuk.js?v=5"></script><script src="spojenie.js?v=7"></script><script>const kind="martin";
+<script src="pocasie.js?v=6"></script><script src="ohen.js?v=5"></script><script src="zvuk.js?v=5"></script><script src="spojenie.js?v=7"></script><script>const kind="martin";
 const jokes=['„Správu som videl. Len som čakal, kým budem mať čas ju neprečítať.“','„Dnes nemôžem. Musím si spísať, čo všetko dnes nestíham.“','„Mal som voľných päť minút, ale strávil som ich vysvetľovaním, že nemám päť minút.“','„Kým som našiel čas odpísať, už mi bolo trápne odpísať.“','„Drak mi zožral kalendár. Podľa mňa som tam niečo mal.“'];
 let j=Math.floor(Math.random()*jokes.length);
 $('roll').onclick=()=>{$('joke').textContent=jokes[j++%jokes.length]};

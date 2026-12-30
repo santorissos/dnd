@@ -117,3 +117,22 @@ nav{margin:0 0 18px;border-color:#58727877;gap:12px}nav button{padding:10px 12px
 .scene{container-type:inline-size}
 @container(max-width:365px){.soundToggle span{display:none}.soundControls button{padding:9px}.soundControls label{margin-top:13px}.weatherbadge{max-width:calc(100% - 65px)}}
 @media(max-width:780px){.soundControls{top:6px;right:6px}}
+
+#faces{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,108px),1fr));gap:10px}
+#faces button{display:grid;place-items:center;position:relative;padding:7px;border-radius:16px;min-width:0}
+#faces .face{width:100%;max-width:144px;height:auto;aspect-ratio:1;font-size:clamp(46px,6vw,68px);line-height:1}
+#faces button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--gold)}
+#faces button[aria-pressed=true]::after{content:"✓";position:absolute;right:5px;bottom:5px;background:var(--gold);color:#14232a;border-radius:50%;width:24px;line-height:24px}
+
+@media(max-width:480px){
+ #faces{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #faces button{padding:4px}
+}
+#emojiPicker{background:#10222c;color:var(--gold);border:1px solid #826742;border-radius:16px;width:min(360px,94vw);padding:12px;max-height:85dvh}
+#emojiPicker::backdrop{background:#030b11bb}
+#emojiPicker h3{margin:0 auto 0 0}
+#emojiList{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:12px}
+#emojiList button,#emojiOpen{padding:0;min-width:0;font-size:16px}
+#emojiList button{min-height:40px}
+#emojiOpen{flex:none;width:36px}
+.compose textarea{min-width:0}

@@ -9,7 +9,10 @@ function toast(msg){$('toast').hidden=false;$('toast').textContent=msg;clearTime
 function act(fn){return async e=>{e?.preventDefault();let b=e?.currentTarget;if(b?.tagName==='FORM')b=b.querySelector('button');if(b)b.disabled=true;
  try{$('error').hidden=true;await fn(e)}catch(x){fail(x)}finally{if(b)b.disabled=false}}}
 function btn(label,fn,cls=''){let b=E('button',label,cls);b.type='button';b.onclick=act(fn);return b}
-function face(v){let el=E('img','','face');if(Object.prototype.hasOwnProperty.call(names,v)){el.src=v+'.webp?v=4';el.alt=''}else el=E('span',v||'🐉','face');return el}
+const portraits={"elfka":"Elfka","trpaslik":"Trpaslík","vlk":"Vlk","carodejka":"Čarodejka","drak":"Drak","bard":"Bard","liska":"Líška","mag":"Mág","rytierka":"Rytierka"};
+const symbols=["🍻","😂","❤️","👍","🐉","🔥","😍","🤣","😅","😭","😮","😎","🤔","🙈","😈","😇","🥳","🙃","🫡","👀","👏","🙏","👎","💪","🎲","⚔️","🛡️","🏹","🧙","💀","🐺","🦉","✨","🏆","🍗","💤"];
+const gallery=[...pictures.slice(0,3),'veronika','koky',...Object.keys(portraits),...pictures.slice(3)];
+function face(v){let el=E('img','','face');if(Object.prototype.hasOwnProperty.call(portraits,v)){el.src='portret-'+v+'.webp';el.alt=''}else if(Object.prototype.hasOwnProperty.call(names,v)){el.src=v+'.webp?v=4';el.alt=''}else el=E('span',v||'🐉','face');return el}
 const who=id=>party.find(x=>x.id===id);
 
 const uid=()=>user.uid;
@@ -63,7 +66,7 @@ function roster(){
  $('typing').textContent=typing.length?typing.join(', ')+(typing.length>1?' píšu…':' píše…'):'';
 }
 function profile(){
- clear('faces',...pictures.map(pic=>{let b=btn('',()=>put('party/'+uid(),{avatar:pic},true));b.append(face(pic));b.setAttribute('aria-label',names[pic]||pic);b.setAttribute('aria-pressed',String(me.avatar===pic));return b}));
+ clear('faces',...gallery.map(pic=>{let b=btn('',()=>put('party/'+uid(),{avatar:pic},true));b.append(face(pic));b.setAttribute('aria-label',portraits[pic]||names[pic]||pic);b.setAttribute('aria-pressed',String(me.avatar===pic));return b}));
  $('identity').textContent=demo?'Skúšobný profil.':user.isAnonymous?'Prístup je uložený len v tomto prehliadači. Pred zmenou zariadenia si prepoj Google účet.':'Prihlásenie cez Google · '+user.email;
  $('link').hidden=demo||!user.isAnonymous;$('out').hidden=demo||user.isAnonymous;
  $('link').onclick=act(()=>google(true));$('out').onclick=act(async()=>{await A.signOut(auth);location.replace('./index.html');location.reload()})
@@ -84,6 +87,20 @@ function react(m,symbol){
  if(demo)return put(path,{reactions:updated(m)},true);
  return F.runTransaction(db,async tx=>{const r=ref(path),d=(await tx.get(r)).data();if(d)tx.update(r,{reactions:updated(d)})})
 }
+function chooseEmoji(onPick){
+ const dialog=$('emojiPicker');
+ $('emojiTitle').textContent=onPick?'Reakcia na správu':'Vlož smajlíka';
+ clear('emojiList',...symbols.map(symbol=>btn(symbol,()=>{
+  dialog.close();
+  if(onPick)return onPick(symbol);
+  const input=$('msg');
+  input.focus();
+  if(input.value.length-input.selectionEnd+input.selectionStart+symbol.length>input.maxLength)return toast('Správa je už príliš dlhá.');
+  input.setRangeText(symbol,input.selectionStart,input.selectionEnd,'end');
+  input.dispatchEvent(new Event('input',{bubbles:true}))
+ })));
+ dialog.showModal()
+}
 function renderLog(){
  const log=$('log'),old=log.scrollTop,atEnd=near();
  const first=messages.length===max?ms(messages[0].at):0;
@@ -100,11 +117,13 @@ function renderLog(){
   const tag='@'+me.name;
   m.body.split(tag).forEach((part,i)=>{if(i)body.append(E('mark',tag));body.append(part)});
   const actions=E('div','','actions');
-  for(const s of ['🍻','😂','❤️','👍','🐉']){
+  for(const s of new Set([...symbols.slice(0,5),...Object.values(m.reactions).filter(Boolean)])){
    const count=Object.values(m.reactions).filter(x=>x===s).length;
    
    const b=btn(s+(count?' '+count:''),()=>react(m,s));b.setAttribute('aria-pressed',String(m.reactions[uid()]===s));actions.append(b)
   }
+  const more=btn('＋',()=>chooseEmoji(symbol=>react(m,symbol)));
+  more.setAttribute('aria-label','Ďalšie reakcie');actions.append(more);
   actions.append(btn('Odpovedať',()=>{quote=m.id;clear('quote',E('span',m.name+' · '+m.body.slice(0,90)),btn('✕',cancelQuote,'plain'));$('quote').hidden=false;$('msg').focus()}));
   if(admin)actions.append(btn(m.pin?'Odopnúť':'Pripnúť',()=>put('tavern/'+m.id,{pin:!m.pin},true)));
   if(admin||m.by===uid())actions.append(btn('Zmazať',()=>{if(confirm('Zmazať správu?'))return remove('tavern/'+m.id)}));
@@ -133,6 +152,8 @@ function initChat(){
  $('log').onscroll=()=>{if(near()){$('down').hidden=true;markRead()}};
  $('down').onclick=()=>{bottom();markRead()};
  $('older').onclick=()=>{max+=60;loadLog()};
+ $('emojiOpen').onclick=()=>chooseEmoji();
+ $('emojiClose').onclick=()=>$('emojiPicker').close();
  $('msg').oninput=()=>{if(Date.now()-lastTyping>4200){lastTyping=Date.now();pulse(true)}};
  $('msg').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();if(!$('send').querySelector('button.gold').disabled)$('send').requestSubmit()}};
  $('send').onsubmit=act(async()=>{

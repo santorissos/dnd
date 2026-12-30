@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101a1c"><meta name="robots" content="noindex"><title>Pri ohni</title>
-<link rel="stylesheet" href="tabor.css?v=5"></head>
+<link rel="stylesheet" href="tabor.css?v=7"></head>
 <body>
 <div id="error" role="alert" hidden onclick="this.hidden=true"></div>
 <div id="toast" role="status" hidden></div>
@@ -32,7 +32,7 @@
  <button id="down" hidden>Nové správy ↓</button><div id="typing"></div>
  <form id="send"><div id="quote" hidden></div>
  <div class="compose"><textarea id="msg" rows="2" required maxlength="1200" aria-label="Správa" placeholder="Napíš ostatným…"></textarea>
- <button class="gold" aria-label="Odoslať">Poslať ➤</button></div>
+ <button type="button" id="emojiOpen" aria-label="Vlož smajlíka">🙂</button><button class="gold" aria-label="Odoslať">Poslať ➤</button></div>
  <div id="mentions"></div></form></section>
  <section id="people" hidden><h2>Priatelia</h2><p>Bodka označuje aktivitu v posledných dvoch minútach.</p><div id="team"></div></section>
  <section id="profile" hidden><h2>Môj profil</h2><div id="account"></div><h3>Vyber si podobizeň</h3><div id="faces"></div><p id="identity"></p><button id="link" class="gold">Prepojiť s Google účtom</button> <button id="out">Odhlásiť sa</button></section>
@@ -50,4 +50,5 @@
  </section>
  </div></div>
 </main>
-<script src="pocasie.js?v=5"></script><script src="ohen.js?v=5"></script><script src="zvuk.js?v=5"></script><script src="spojenie.js?v=7"></script><script src="tabor.js?v=7"></script></body></html>
+<dialog id="emojiPicker" aria-labelledby="emojiTitle"><div class="row"><h3 id="emojiTitle"></h3><button type="button" id="emojiClose" aria-label="Zavrieť">✕</button></div><div id="emojiList"></div></dialog>
+<script src="pocasie.js?v=6"></script><script src="ohen.js?v=5"></script><script src="zvuk.js?v=5"></script><script src="spojenie.js?v=7"></script><script src="tabor.js?v=9"></script></body></html>
