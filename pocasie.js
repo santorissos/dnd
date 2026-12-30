@@ -61,7 +61,7 @@ const entries=[...document.querySelectorAll('.scene')].map(scene=>{
  const source=document.createElement('a');source.className='credit';source.textContent='Počasie · Open-Meteo';source.href='https://open-meteo.com/';source.target='_blank';source.rel='noopener noreferrer';scene.append(source);
  return {scene,img,canvas,top,detail,base:img.dataset.base,shown:'',requested:''}
 });
-const positions={veronika:[.5,.91,.27],camp:[.5,.767,.238],summer:[.5,.78,.232],autumn:[.5,.778,.233],spring:[.5,.776,.232],winter:[.5,.777,.233],frost:[.5,.78,.236],martin:[.49,.895,.285],andrej:[.5,.922,.28],martinday:[.49,.895,.29],andrejday:[.5,.915,.28]};
+const positions={koky:[.5,.9,.27],veronika:[.5,.91,.27],camp:[.5,.767,.238],summer:[.5,.78,.232],autumn:[.5,.778,.233],spring:[.5,.776,.232],winter:[.5,.777,.233],frost:[.5,.78,.236],martin:[.49,.895,.285],andrej:[.5,.922,.28],martinday:[.49,.895,.29],andrejday:[.5,.915,.28]};
 function swap(e,key){
  if(e.requested===key)return;
  e.requested=key;
@@ -92,11 +92,11 @@ function paint(){
    if(night&&seasonName==='winter')key='frost';
    else if(night&&seasonName==='summer')key='camp';
    else{key=seasonName;nightArt=false}
-  }else if(!night&&e.base!=='veronika')key=e.base+'day';
+  }else if(!night&&!['veronika','koky'].includes(e.base))key=e.base+'day';
   const twilight=4*sun*(1-sun);
-  const light=e.base==='veronika'?(.77+.42*sun):nightArt?(.9+.34*sun):(.32+.68*sun);
+  const light=['veronika','koky'].includes(e.base)?(.77+.42*sun):nightArt?(.9+.34*sun):(.32+.68*sun);
   const filter='brightness('+(light*dim)+') saturate('+(stormy?.68:1)+') sepia('+(twilight*.43)+')';
-  e.filter=filter;e.alt=e.base==='camp'?'Ohnisko pri jazere · '+seasons[seasonName]+' · '+times[p]:e.base==='veronika'?'Dračica s mangou pri ohni pod rozkvitnutou čerešňou':e.base==='andrej'?'Andrejov dračí strážnik pri ohni':'Martinov dračí poštár pri ohni';
+  e.filter=filter;e.alt=e.base==='camp'?'Ohnisko pri jazere · '+seasons[seasonName]+' · '+times[p]:e.base==='koky'?'Dračí študent s knihou pri ohni':e.base==='veronika'?'Dračica s mangou pri ohni pod rozkvitnutou čerešňou':e.base==='andrej'?'Andrejov dračí strážnik pri ohni':'Martinov dračí poštár pri ohni';
   e.img.style.filter=filter;e.scene.style.setProperty('--dusk',twilight*.36);
   e.scene.style.setProperty('--blue',nightArt?0:(1-sun)*.49);
   e.scene.style.setProperty('--mist',sky==='fog'?.42:stormy?.15:sky==='part'?.05:0);

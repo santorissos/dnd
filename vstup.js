@@ -1,3 +1,31 @@
+function offerGoogle(){
+ const panel=document.createElement('dialog');
+ panel.setAttribute('aria-labelledby','saveTitle');
+ panel.style.cssText='background:linear-gradient(150deg,#18333a,#0c1722);border:1px solid #bd935d;border-radius:20px;color:#f5ead6;width:min(420px,92vw);padding:24px;box-shadow:0 12px 55px #000a';
+ panel.innerHTML=`<style>dialog::backdrop{background:#020a10bf;backdrop-filter:blur(4px)}dialog button{width:100%;margin-top:10px;min-height:44px}dialog p{line-height:1.55}</style>
+ <small>✦ POZVÁNKA PRIJATÁ</small>
+ <h2 id="saveTitle" style="color:#ffdc91;margin:12px 0">Chceš sa vrátiť aj z iného zariadenia?</h2>
+ <p>Prepoj si Google účet a nabudúce sa môžeš prihlásiť aj z iného mobilu alebo počítača.</p>
+ <p>Bez prepojenia máš prístup len v tomto prehliadači, kým nevymažeš údaje stránky. Účet môžeš prepojiť aj neskôr v profile.</p>
+ <div role="status" style="color:#ffdc91"></div>
+ <button class="gold" id="saveGoogle">Prepojiť s Google účtom</button>
+ <button id="skipGoogle">Pokračovať bez prepojenia</button>`;
+ document.body.append(panel);
+ const link=$('saveGoogle'),skip=$('skipGoogle'),note=panel.querySelector('[role=status]');
+ if(demo)note.textContent='Ukážka · Google účet sa neprepojí.';
+ panel.onclose=()=>{panel.remove();if(!demo)location.replace('./index.html')};
+ skip.onclick=()=>panel.close();
+ link.onclick=async()=>{
+  if(demo){note.textContent='Nanečisto. Tu by sa otvoril výber Google účtu.';return}
+  link.disabled=true;note.textContent='Vyber si Google účet…';
+  try{await google(true,'./index.html')}
+  catch(e){
+   note.textContent=({'auth/popup-closed-by-user':'Výber účtu si zatvoril.','auth/popup-blocked':'Prehliadač zablokoval prihlasovacie okno. Povoľ vyskakovacie okná a skús to znova.','auth/credential-already-in-use':'Tento účet už má profil. Vyber iný Google účet.'})[e.code]||'Prepojenie sa nepodarilo.';
+   note.textContent+=' Miesto pri ohni máš aj bez prepojenia.';link.disabled=false
+  }
+ };
+ panel.showModal()
+}
 const key=new URLSearchParams(location.hash.slice(1)).get('pozvanka');
 const buttons=[...document.querySelectorAll('#choices button')];
 const say=s=>$('status').textContent=s;
@@ -30,8 +58,9 @@ async function invite(){
     if(!demo){
      history.replaceState(null,'',location.pathname);
      $('hint').textContent=choice===3?'Odpoveď sa uložila.':'Prichádzame k ohňu…';
-     if(choice!==3)setTimeout(()=>location.replace('./index.html'),1400)
+     if(choice!==3&&!user.isAnonymous)location.replace('./index.html')
     }
+   if(choice===0&&(demo||user.isAnonymous))offerGoogle();
    }catch(e){fail(e);say('Skús znova po obnovení stránky.')}
    finally{if(demo){buttons.forEach(x=>x.disabled=false);busy=false}}
    $('status').scrollIntoView({block:'nearest'})

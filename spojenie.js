@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id), demo=location.hash==='#ukazka'||location.protocol==='file:';
-const names={martin:'Martin',andrej:'Andrej',veronika:'Veronika',host:'Michal'};
+const names={martin:'Martin',andrej:'Andrej',koky:'Koky',veronika:'Veronika',host:'Michal'};
 const pictures=['host','andrej','martin','🐺','🐉','🦉','🦊','🐻','🧙','🧝','🛡️'];
 let A,F,auth,db,user,admin=false;
 const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),v=>v.toString(16).padStart(2,'0')).join('');
@@ -25,15 +25,15 @@ const app = initializeApp({
  }
 }
 const ref=p=>F.doc(db,p);
-async function google(link=false){
+async function google(link=false,afterLink=null){
  const provider=new A.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
  if(link)await A.linkWithPopup(user,provider);else await A.signInWithPopup(auth,provider);
- location.reload()
+ if(link&&afterLink)location.replace(afterLink);else location.reload()
 }
 const unpack=d=>d.exists()?{...d.data(),id:d.id}:null;
 const read=async p=>unpack(await F.getDocFromServer(ref(p)));
 function makeLink(t){
- const route=['martin','andrej','veronika'].includes(t.kind)?t.kind:'pozvanka';
+ const route=['martin','andrej','veronika','koky'].includes(t.kind)?t.kind:'pozvanka';
  return new URL(route+'.html#pozvanka='+t.id,location.href).href
 }
 async function redeem(key,choice){
