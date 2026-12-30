@@ -1,5 +1,6 @@
 'use strict';
-const $=id=>document.getElementById(id), demo=location.hash==='#ukazka'||location.protocol==='file:';
+const $=id=>document.getElementById(id), demo=location.protocol==='file:';
+if(!demo&&location.hash==='#ukazka')history.replaceState(null,'',location.pathname+location.search);
 const names={martin:'Martin',andrej:'Andrej',koky:'Koky',veronika:'Veronika',host:'Michal'};
 const pictures=['host','andrej','martin','🐺','🐉','🦉','🦊','🐻','🧙','🧝','🛡️'];
 let A,F,auth,db,user,admin=false;

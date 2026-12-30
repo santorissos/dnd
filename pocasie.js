@@ -50,7 +50,7 @@ async function load(){
  }catch{failed=true;next=now+300000}
  finally{busy=false;clearTimeout(timeout);paint()}
 }
-const preview=location.protocol==='file:'||location.hash==='#ukazka'||window.campDemo===true;
+const preview=location.protocol==='file:';
 const choice={time:'auto',season:'auto',sky:'auto'};
 const params=window.previewSettings;
 if(preview&&params)Object.assign(choice,params);
