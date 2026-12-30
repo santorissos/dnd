@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101a1c"><meta name="robots" content="noindex"><title>Pri ohni</title>
-<link rel="stylesheet" href="tabor.css?v=7"></head>
+<link rel="stylesheet" href="tabor.css?v=8">
+<link rel="manifest" href="tabor.webmanifest">
+<link rel="icon" href="kocka-192.png">
+<link rel="apple-touch-icon" href="kocka-180.png"></head>
 <body>
 <div id="error" role="alert" hidden onclick="this.hidden=true"></div>
 <div id="toast" role="status" hidden></div>
@@ -27,7 +30,7 @@
  </aside>
  <div class="panel workspace">
  <section id="chat">
- <div class="row heading"><h2>Rozhovor pri ohni</h2><button class="plain" id="older">Staršie správy ↑</button></div>
+ <div class="row heading"><h2>Rozhovor pri ohni</h2><button id="bell" aria-pressed="false" aria-label="Zvuk nových správ na pozadí" title="Zvuk nových správ na pozadí"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0v4l2 4H3l2-4Z M10 21q2 2 4 0"/><path class="mute" d="M2 2L22 22"/></svg></button><button class="plain" id="older">Staršie správy ↑</button></div>
  <div id="pins"></div><div id="log" tabindex="0" aria-label="História správ"></div>
  <button id="down" hidden>Nové správy ↓</button><div id="typing"></div>
  <form id="send"><div id="quote" hidden></div>
@@ -35,7 +38,12 @@
  <button type="button" id="emojiOpen" aria-label="Vlož smajlíka">🙂</button><button class="gold" aria-label="Odoslať">Poslať ➤</button></div>
  <div id="mentions"></div></form></section>
  <section id="people" hidden><h2>Priatelia</h2><p>Bodka označuje aktivitu v posledných dvoch minútach.</p><div id="team"></div></section>
- <section id="profile" hidden><h2>Môj profil</h2><div id="account"></div><h3>Vyber si podobizeň</h3><div id="faces"></div><p id="identity"></p><button id="link" class="gold">Prepojiť s Google účtom</button> <button id="out">Odhlásiť sa</button></section>
+ <section id="profile" hidden><h2>Môj profil</h2><div id="account"></div>
+<details id="shortcut" class="box"><summary><img src="kocka-192.png" alt="" width="34" height="34">Pridať na plochu</summary>
+<p id="installWarning" hidden>Ak si chceš prístup zachovať aj v samostatnej aplikácii, odporúčam najprv prepojiť Google účet nižšie.</p>
+<button id="install" hidden>Pridať Pri ohni na plochu</button>
+<p>Na iPhone otvor stránku v Safari, ťukni na Zdieľať a vyber Pridať na plochu.</p>
+<p>Na Androide otvor ponuku ⋮ v Chrome a vyber Pridať na plochu alebo Inštalovať aplikáciu.</p></details><h3>Vyber si podobizeň</h3><div id="faces"></div><p id="identity"></p><button id="link" class="gold">Prepojiť s Google účtom</button> <button id="out">Odhlásiť sa</button></section>
  <section id="manage" hidden><h2>Správa tábora</h2>
  <form id="ticket" class="box"><h3>Nová pozvánka</h3>
  <label>Vzor<select id="kind"><option value="martin">Martin · dračia pošta</option><option value="andrej">Andrej · mestská hliadka</option><option value="veronika">Veronika · tajná technika ankety</option><option value="koky">Koky · zápis na výpravu</option><option value="host">Ďalší hosť</option></select></label>
@@ -50,5 +58,6 @@
  </section>
  </div></div>
 </main>
+<dialog id="portrait" aria-labelledby="portraitName"><form method="dialog"><button aria-label="Zavrieť portrét">✕</button></form><div id="portraitArt"></div><h2 id="portraitName"></h2><p id="portraitTitle"></p></dialog>
 <dialog id="emojiPicker" aria-labelledby="emojiTitle"><div class="row"><h3 id="emojiTitle"></h3><button type="button" id="emojiClose" aria-label="Zavrieť">✕</button></div><div id="emojiList"></div></dialog>
-<script src="pocasie.js?v=6"></script><script src="ohen.js?v=5"></script><script src="zvuk.js?v=5"></script><script src="spojenie.js?v=7"></script><script src="tabor.js?v=9"></script></body></html>
+<script src="pocasie.js?v=6"></script><script src="ohen.js?v=5"></script><script src="zvuk.js?v=5"></script><script src="spojenie.js?v=7"></script><script src="tabor.js?v=10"></script></body></html>

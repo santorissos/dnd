@@ -136,3 +136,19 @@ nav{margin:0 0 18px;border-color:#58727877;gap:12px}nav button{padding:10px 12px
 #emojiList button{min-height:40px}
 #emojiOpen{flex:none;width:36px}
 .compose textarea{min-width:0}
+
+.portraitButton{padding:0;border:none;background:none;display:grid;flex:none;border-radius:50%;cursor:zoom-in}
+.portraitButton:hover,.portraitButton:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#portrait{padding:12px;width:min(420px,92vw);max-height:92dvh;background:#10222c;color:var(--gold);text-align:center;border:1px solid #987549;border-radius:20px}
+#portrait::backdrop{background:#030b11d9}
+#portrait form{position:absolute;right:16px;top:16px}
+#portraitArt .face{width:100%;height:auto;max-height:62dvh;object-fit:contain;background:#08151e;border:0;border-radius:12px}
+#portraitArt span.face{font-size:min(40vw,30vh);aspect-ratio:1}
+#portrait h2{margin:12px 0 4px}#portrait p{margin:0 0 8px;color:var(--ink)}
+.dayBreak{display:flex;align-items:center;gap:12px;font:italic 15px Georgia;color:#e8c995;margin:16px 0 6px}
+.dayBreak:before,.dayBreak:after{content:"";flex:1;height:1px;background:var(--line)}
+#shortcut summary{display:flex;align-items:center;gap:10px;color:var(--gold);cursor:pointer}
+#shortcut summary:after{content:"＋";margin-left:auto}#shortcut[open] summary:after{content:"−"}
+#shortcut img{border-radius:8px}#shortcut p{font-size:14px;line-height:1.55}
+.heading{flex-wrap:wrap;gap:6px}#bell{padding:9px;display:grid;place-items:center;margin-left:auto}
+#bell[aria-pressed=true] .mute{display:none}

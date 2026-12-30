@@ -55,7 +55,17 @@ function person(m){
  const row=E('div','','person'),info=E('div'),dot=E('i'),p=presence.find(x=>x.id===m.id);
  const live=m.id===uid()||!!p&&Date.now()-ms(p.seen)<120000;
  dot.className=live?'live':'';dot.title=live?'Nedávno aktívny':'Bez nedávnej aktivity';dot.setAttribute('aria-label',dot.title);
- info.append(E('strong',m.name),E('em',m.title));row.append(face(m.avatar),info,dot);return row
+ info.append(E('strong',m.name),E('em',m.title));row.append(portraitButton(m),info,dot);return row
+}
+function portraitButton(p){
+ if(!p)return face();
+ const b=btn('',()=>{
+  clear('portraitArt',face(p.avatar));
+  $('portraitName').textContent=p.name;
+  $('portraitTitle').textContent=p.title||'';
+  $('portrait').showModal()
+ },'portraitButton');
+ b.append(face(p.avatar));b.setAttribute('aria-label','Zväčšiť portrét – '+p.name);return b
 }
 function roster(){
  clear('members',...party.map(person));clear('team',...party.map(person));
@@ -67,6 +77,7 @@ function roster(){
 }
 function profile(){
  clear('faces',...gallery.map(pic=>{let b=btn('',()=>put('party/'+uid(),{avatar:pic},true));b.append(face(pic));b.setAttribute('aria-label',portraits[pic]||names[pic]||pic);b.setAttribute('aria-pressed',String(me.avatar===pic));return b}));
+ $('installWarning').hidden=demo||!user.isAnonymous;
  $('identity').textContent=demo?'Skúšobný profil.':user.isAnonymous?'Prístup je uložený len v tomto prehliadači. Pred zmenou zariadenia si prepoj Google účet.':'Prihlásenie cez Google · '+user.email;
  $('link').hidden=demo||!user.isAnonymous;$('out').hidden=demo||user.isAnonymous;
  $('link').onclick=act(()=>google(true));$('out').onclick=act(async()=>{await A.signOut(auth);location.replace('./index.html');location.reload()})
@@ -101,18 +112,33 @@ function chooseEmoji(onPick){
  })));
  dialog.showModal()
 }
+const dayFormat=new Intl.DateTimeFormat('sk-SK',{dateStyle:'long'});
+const hourFormat=new Intl.DateTimeFormat('sk-SK',{timeStyle:'short'});
+function labelDays(){
+ const today=new Date(),yesterday=new Date();
+ yesterday.setDate(today.getDate()-1);
+ for(const line of $('log').querySelectorAll('.dayBreak')){
+  const date=new Date(Number(line.dataset.at)),day=date.toDateString();
+  line.textContent=day===today.toDateString()?'Dnes':day===yesterday.toDateString()?'Včera':dayFormat.format(date)
+ }
+}
 function renderLog(){
  const log=$('log'),old=log.scrollTop,atEnd=near();
  const first=messages.length===max?ms(messages[0].at):0;
  const arrivals=party.filter(p=>ms(p.joined)>=first).map(p=>({arrival:p,at:p.joined}));
- const list=[...messages,...arrivals].sort((a,b)=>ms(a.at)-ms(b.at)).map(m=>{
+ const list=[];let previousDay;
+ for(const m of [...messages,...arrivals].sort((a,b)=>ms(a.at)-ms(b.at))){
+  const at=ms(m.at),day=new Date(at).toDateString();
+  if(day!==previousDay){
+   const line=E('div','','dayBreak');line.dataset.at=at;list.push(line);previousDay=day
+  }
   if(m.arrival){
    const p=m.arrival;
    const line={Koky:'Koky si prisadol. Prednáška sa ruší, kocky ostávajú.',Veronika:'Veronika si prisadla. Martinovi sa práve uvoľnil večer.',Martin:'Martin si našiel čas. Strážca ohňa zapisuje dátum do kroniky.',Andrej:'Andrej dorazil. Mestská hliadka preberá dohľad nad poriadkom.',Michal:'Michal rozložil oheň. Kto si prisadne?'}[p.name]||p.name+' · nová tvár pri ohni.';
-   return E('p','✦  '+line+'  ·  '+time(m.at),'arrival')
+   list.push(E('p','✦  '+line+'  ·  '+hourFormat.format(ms(m.at)),'arrival'));continue
   }
   const item=E('div','','message'+(m.by===uid()?' mine':'')),box=E('div'),body=E('div','','body');
-  box.append(E('strong',m.name+(who(m.by)?.title==='Strážca ohňa'?' · Strážca ohňa':'')),E('time',time(m.at)));
+  box.append(E('strong',m.name+(who(m.by)?.title==='Strážca ohňa'?' · Strážca ohňa':'')),E('time',hourFormat.format(ms(m.at))));
   if(m.reply){let orig=messages.find(x=>x.id===m.reply);box.append(E('blockquote',orig?orig.name+' · '+orig.body.slice(0,125):'Pôvodná správa nie je načítaná.'))}
   const tag='@'+me.name;
   m.body.split(tag).forEach((part,i)=>{if(i)body.append(E('mark',tag));body.append(part)});
@@ -127,16 +153,22 @@ function renderLog(){
   actions.append(btn('Odpovedať',()=>{quote=m.id;clear('quote',E('span',m.name+' · '+m.body.slice(0,90)),btn('✕',cancelQuote,'plain'));$('quote').hidden=false;$('msg').focus()}));
   if(admin)actions.append(btn(m.pin?'Odopnúť':'Pripnúť',()=>put('tavern/'+m.id,{pin:!m.pin},true)));
   if(admin||m.by===uid())actions.append(btn('Zmazať',()=>{if(confirm('Zmazať správu?'))return remove('tavern/'+m.id)}));
-  box.append(body,actions);item.append(face(who(m.by)?.avatar),box);return item
- });
+  box.append(body,actions);item.append(portraitButton(who(m.by)),box);list.push(item)
+ }
  if(!messages.length)list.push(E('p','Drevo praská. Kto prelomí ticho?'));
- clear('log',...list);log.scrollTop=old;
+ clear('log',...list);labelDays();log.scrollTop=old;
  if(atEnd&&tab==='chat')bottom();markRead()
 }
 function loadLog(){
  unsub();let first=true;
  unsub=watch('tavern',rows=>{
   let l=$('log'),height=l.scrollHeight,top=l.scrollTop,wasNear=near(),last=messages.at(-1)?.id;
+  if(!first&&ringEnabled&&document.hidden&&Date.now()-lastRing>3500){
+   const known=new Set(messages.map(m=>m.id)),latest=ms(messages.at(-1)?.at??0);
+   if(rows.some(m=>m.by!==uid()&&!known.has(m.id)&&ms(m.at)>=latest)){
+    lastRing=Date.now();ring()
+   }
+  }
   messages=rows.reverse();$('older').hidden=rows.length<max;renderLog();
   if(first&&max>60)l.scrollTop=top+l.scrollHeight-height;
   else if(first||wasNear)bottom();
@@ -148,7 +180,43 @@ function cancelQuote(){quote='';$('quote').hidden=true}
 function pulse(typing=false){
  if(!demo&&!document.hidden)return put('presence/'+uid(),{seen:stamp(),typing}).catch(fail)
 }
+let installer;
+window.addEventListener('beforeinstallprompt',event=>{
+ if(demo)return;
+ event.preventDefault();installer=event;$('install').hidden=false
+});
+window.addEventListener('appinstalled',()=>{$('shortcut').hidden=true});
+let bellAudio,ringEnabled=false,lastRing=-Infinity;
+function ring(){
+ if(!ringEnabled||bellAudio.state!=='running')return;
+ const t=bellAudio.currentTime;
+ for(const [hz,level] of [[880,.075],[1775,.016],[2650,.005]]){
+  const tone=bellAudio.createOscillator(),gain=bellAudio.createGain();
+  tone.frequency.value=hz;gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(level,t+.012);
+  gain.gain.exponentialRampToValueAtTime(.00001,t+.85);
+  tone.connect(gain);gain.connect(bellAudio.destination);tone.start(t);tone.stop(t+.9)
+ }
+}
 function initChat(){
+ $('portrait').onclick=e=>{if(e.target===$('portrait'))$('portrait').close()};
+ $('shortcut').hidden=matchMedia('(display-mode: standalone)').matches||!!navigator.standalone;
+ $('install').onclick=async()=>{
+  const prompt=installer;installer=null;$('install').hidden=true;
+  try{await prompt.prompt()}catch{toast('Skús pridanie cez ponuku prehliadača.')}
+ };
+ $('bell').onclick=async()=>{
+  const b=$('bell');b.disabled=true;
+  try{
+   if(!ringEnabled){
+    bellAudio??=new (window.AudioContext||window.webkitAudioContext)();
+    await bellAudio.resume();ringEnabled=true;ring();
+    toast('Zvonček je zapnutý pre túto kartu na pozadí.')
+   }else{ringEnabled=false;await bellAudio.suspend();toast('Zvonček je vypnutý.')}
+  }catch{ringEnabled=false;toast('Zvuk sa nepodarilo spustiť.')}
+  finally{b.disabled=false;b.setAttribute('aria-pressed',String(ringEnabled))}
+ };
+ setInterval(labelDays,60000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)labelDays()});
  $('log').onscroll=()=>{if(near()){$('down').hidden=true;markRead()}};
  $('down').onclick=()=>{bottom();markRead()};
  $('older').onclick=()=>{max+=60;loadLog()};
