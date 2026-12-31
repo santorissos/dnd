@@ -305,3 +305,24 @@ button.hunt.ghost{filter:drop-shadow(0 0 9px #83ffe2aa)}
 .comet{top:7%;width:180px;height:2px;background:linear-gradient(90deg,transparent,#c9edff);filter:drop-shadow(0 0 6px #b1dbff)}
 .comet:after{content:'';position:absolute;right:0;top:-2px;background:white;width:6px;height:6px;border-radius:50%}
 @media(prefers-reduced-motion:reduce){.worldFX{display:none}.hunt.silvester *{animation:none}}
+
+/* Kronika pri ohni */
+.grimoire{margin:12px 0;border:1px solid #73583499;background:#10181dc4;border-radius:12px;overflow:hidden}
+.grimoire summary{padding:14px;color:#ffdc95;cursor:pointer;font:600 16px Georgia}
+.grimoire summary span{float:right;color:#d7ba88;font:13px system-ui}
+#atlas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(108px,100%),1fr));gap:7px;padding:8px}
+.specimen{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 3px;border-radius:10px;border:1px solid #544733;background:radial-gradient(ellipse at 50% 32%,#50452f,#1c2221 73%);color:#ffe0a2;font:15px Georgia}
+.drawing{height:74px;width:94%;display:grid;place-items:center}
+.drawing svg{height:68px;width:100%;overflow:visible}
+.unknown .drawing{filter:brightness(0) opacity(.65)}
+.specimen.unknown{background:radial-gradient(ellipse at 50% 32%,#364348,#151e24 77%);color:#b4bcba;border-color:#374247}
+.specimen.small,.specimen small,.medal small{display:block;font:12px/1.35 system-ui;letter-spacing:normal;color:#b9b6aa;margin-top:auto;padding-top:5px}
+.specimen.gold,.specimen.silvester{border-color:#e7ad48}
+.medal{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid #ffffff14;color:#aaa9a1;font-size:14px}
+.medal strong{display:grid;place-items:center;width:34px;height:34px;flex-shrink:0;border:1px solid currentColor;border-radius:50%;font:19px Georgia}
+.medal.won,.found small{color:#ffce74}
+.medal.won strong{background:#52381a}
+#oldCatches{padding:0 12px;font-size:13px}
+.revel{position:fixed;inset:0;pointer-events:none;z-index:3}
+.hunt.race .visitorName{background:#53250f;border:1px solid #e8ba72;color:#ffecbe}
+#log .huntWin{color:#ffd27c;background:#58351755;padding:9px;border-radius:9px}

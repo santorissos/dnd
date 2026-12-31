@@ -34,12 +34,12 @@ function initHunt(){
  let visit=null,timer,previous=0,typingUntil=0;
  try{toggle.checked=localStorage.getItem('camp-visits')!=='off'}catch{}
  function stats(s){
-  state=s;loaded=true;
+  state=s;loaded=true;chronicle(s);
   $('coinBalance').textContent=String(s?.gold||0);
   $('purse').setAttribute('aria-label','Mešec · '+(s?.gold||0)+' zlatiek');
   $('earned').textContent=String(s?.gold||0);$('caughtCount').textContent=String(s?.count||0);
   $('lastGuest').textContent=s?.last?'Posledný úlovok · '+(guests[s.last]?.[0]||'Neznámy pútnik'):'Prvý úlovok ešte len čaká.';
-  if(visit&&!visit.practice&&(state?.caught||state?.ticket!==visit.ticket))stop()
+  if(visit&&!visit.shared&&!visit.practice&&(state?.caught||state?.ticket!==visit.ticket))stop()
  }
  if(demo)stats(null);
  else F.onSnapshot(wallet,snap=>{
@@ -84,6 +84,60 @@ function initHunt(){
    anim.onfinish=()=>star.remove()
   }
  }
+ festivities(announce);
+ const arena=demo?null:ref('hunts/camp');
+ let race=null,displayed='';
+ function rivals(){
+  return party.filter(p=>p.id!==id&&presence.some(x=>x.id===p.id&&Date.now()-ms(x.seen)<120000))
+ }
+ function receive(h){
+  race=h;
+  if(visit?.shared&&(h?.ticket!==visit.ticket||h.winner))stop();
+  if(!h||h.winner||!h.start||!wyrms.includes(h.kind)||displayed===h.ticket)return;
+  const age=Math.max(0,Date.now()-ms(h.start));
+  if(age>9500||!active()||!loaded||visit||!party.length)return;
+  displayed=h.ticket;
+  show(h.kind,false,h.ticket,true,age)
+ }
+ if(!demo)F.onSnapshot(arena,{includeMetadataChanges:true},snap=>{
+  if(!snap.metadata.hasPendingWrites&&!snap.metadata.fromCache)receive(snap.data())
+ },()=>{$('lastGuest').textContent='Spoločný lov je nedostupný. Skontroluj pravidlá Firestore.'});
+ async function launch(kind,ticket,others){
+  const rival=others.find(x=>x.name==='Martin')||others[0];
+  const h={ticket,kind,rival:rival.id,start:stamp(),winner:''};
+  if(demo){receive(h);return}
+  await F.runTransaction(db,async tx=>{
+   const prev=(await tx.get(arena)).data();
+   if(prev&&Date.now()-ms(prev.start)<61000)return;
+   tx.set(arena,h)
+  })
+ }
+ function reward(old,kind,shared){
+  const b=counts(old),martin=shared&&rivals().find(p=>p.name==='Martin');
+  const next={last:kind,count:(old?.count||0)+1,gold:(old?.gold||0)+guests[kind][1],
+   book:{...b,[kind]:(b[kind]||0)+1},owl:!!old?.owl||+localHour.format(Date.now())<5,
+   faster:!!old?.faster||!!martin};
+  if(shared){next.raceTicket=race.ticket;next.raceMartin=martin?.id||''}
+  else next.caught=true;
+  return next
+ }
+ async function claim(v){
+  const post={hunt:v.kind,body:"⚔ Spoločný lov · "+guests[v.kind][0],pin:false,reply:"",reactions:{},name:me.name,by:id,at:stamp()},path='tavern/hunt-'+v.ticket;
+  const win={winner:id,won:stamp()};
+  if(demo){
+   stats({...state,...reward(state,v.kind,true)});receive({...race,...win});await put(path,post);return
+  }
+  await F.runTransaction(db,async tx=>{
+   const h=(await tx.get(arena)).data();
+   if(!h||h.ticket!==v.ticket||h.winner||race?.ticket!==v.ticket)throw Error('lost');
+   const old=(await tx.get(wallet)).data();
+   const next=reward(old,v.kind,true);
+   next.raceTicket=v.ticket;
+   if(old)tx.update(wallet,next);
+   else tx.set(wallet,{...next,start:stamp(),ticket:v.ticket,crowded:false,caught:true});
+   tx.update(arena,win);tx.set(ref(path),post)
+  })
+ }
  async function collect(v){
   if(visit!==v||v.busy||!active())return;
   v.busy=true;const r=v.el.getBoundingClientRect();stop();sparkle(r);
@@ -93,15 +147,16 @@ function initHunt(){
   try{
    function patch(old){
     if(!old||old.caught||old.ticket!==v.ticket)throw Error('expired');
-    return {last:v.kind,caught:true,count:old.count+1,gold:old.gold+amount}
+    return reward(old,v.kind,false)
    }
-   if(demo)stats({...state,...patch(state)});
+   if(v.shared)await claim(v);
+   else if(demo)stats({...state,...patch(state)});
    else await F.runTransaction(db,async tx=>{const doc=await tx.get(wallet);tx.update(wallet,patch(doc.data()))});
    announce((v.kind==='post'?'Martinova pošta doručená!':v.kind==='silvester'?'„Ja sa nepotácam. To sa točí rok!“':name)+' · +'+amount+' zlatiek')
-  }catch{announce('Úlovok sa nepodarilo potvrdiť. Skontroluj pripojenie.')}
+  }catch(e){if(v.shared&&(e.message==='lost'||race?.winner))announce('Niekto bol rýchlejší!');else announce('Úlovok sa nepodarilo potvrdiť. Skontroluj pripojenie.')}
   finally{working=false}
  }
- function show(kind,practice,ticket){
+ function show(kind,practice,ticket,shared=false,age=0){
   if(visit||!active())return;
   clearScenery();
   const [name,gold,seconds]=guests[kind],el=E('button','','visitor hunt '+kind);
@@ -110,15 +165,16 @@ function initHunt(){
   const flying=['dragon','storm','gold','ghost','bat'].includes(kind);
   if(['dragon','gold','storm'].includes(kind))el.classList.add('dragon');
   if(kind==='mage')el.classList.add('runner');
-  const label=E('span',practice?'Tréning':name,'visitorName');el.append(label);
+  if(shared)el.classList.add('race');
+  const label=E('span',shared?'⚔ '+name:practice?'Tréning':name,'visitorName');el.append(label);
   el.style.top=(flying?18+Math.random()*18:49+Math.random()*15)+'vh';
   document.body.append(el);
-  const v=visit={kind,el,ticket,practice};
+  const v=visit={kind,el,ticket,practice,shared};
   $('tryEvent').disabled=true;
   el.onclick=()=>collect(v);
   el.onpointerdown=e=>{if(e.isPrimary&&e.button===0){v.animation?.pause();setTimeout(()=>{if(visit===v)v.animation?.play()},230)}};
   if(motion.matches){
-   el.style.left='calc(50% - '+el.offsetWidth/2+'px)';timer=setTimeout(()=>escapeVisit(v),seconds*1000)
+   el.style.left='calc(50% - '+el.offsetWidth/2+'px)';timer=setTimeout(()=>escapeVisit(v),(shared?10000-age:seconds*1000))
   }else{
    const width=el.offsetWidth,reverse=Math.random()<.5;
    el.classList.toggle('leftward',reverse);
@@ -130,10 +186,10 @@ function initHunt(){
     const dy=tipsy?Math.sin(3*t)*27+Math.sin(7*t)*5:flying?Math.sin(t*2)*Math.min(38,innerHeight*.06):0;
     return {transform:'translate3d('+dx+'px,'+dy+'px,0)'}
    });
-   v.animation=el.animate(frames,{duration:seconds*1000,easing:'linear',fill:'both'});
+   v.animation=el.animate(frames,{duration:(shared?10000-age:seconds*1000),easing:'linear',fill:'both'});
    v.animation.onfinish=()=>escapeVisit(v)
   }
-  $('huntVoice').textContent=(practice?'Tréning. ':'')+name+'. Na chytenie stlač K.'
+  $('huntVoice').textContent=(shared?'Spoločný lov. ':practice?'Tréning. ':'')+name+'. Na chytenie stlač K.'
  }
  async function start(){
   if(working||visit||!loaded||!active()||!navigator.onLine&&!demo)return;
@@ -156,7 +212,12 @@ function initHunt(){
    }
    if(!d||d.ticket!==ticket||d.caught)return;
    const msStart=demo?d.start:d.start.seconds*1000+Math.floor(d.start.nanoseconds/1000000);
-   show(encounter(msStart%1000,window.campState||{},d.crowded,msStart),false,ticket)
+   const kind=encounter(msStart%1000,window.campState||{},d.crowded,msStart);
+   if(wyrms.includes(kind)){
+    const others=rivals();
+    if(others.length)await launch(kind,ticket,others);
+    else show('mage',false,ticket)
+   }else show(kind,false,ticket)
   }catch{retry=Date.now()+90000;$('lastGuest').textContent='Návštevu sa nepodarilo overiť. Ďalší pokus prebehne neskôr.'}
   finally{working=false}
  }
@@ -182,6 +243,7 @@ function initHunt(){
   const now=performance.now(),elapsed=Math.min(1500,now-last);last=now;
   if(!active()){stop();return}
   if(working||visit)return;
+  if(race&&!race.winner&&Date.now()-ms(race.start)<10000){receive(race);return}
   // Independent random draws during active time. No maximum wait, no queued visits.
   const nowMs=Date.now(),cooldown=state?.start&&nowMs-ms(state.start)<61000;
   if(loaded&&!cooldown&&nowMs>=retry&&eventChance(elapsed,newYearsEve(nowMs)?9*60000:17*60000)){

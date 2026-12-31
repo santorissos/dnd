@@ -146,6 +146,7 @@ function renderLog(){
   if(day!==previousDay){
    const line=E('div','','dayBreak');line.dataset.at=at;list.push(line);previousDay=day
   }
+  if(wyrms.includes(m.hunt)){list.push(E("p",victory(m)+" · "+hourFormat.format(at),"arrival huntWin"));continue}
   if(m.arrival){
    const p=m.arrival;
    const line={Koky:'Koky si prisadol. Prednáška sa ruší, kocky ostávajú.',Veronika:'Veronika si prisadla. Martinovi sa práve uvoľnil večer.',Martin:'Martin si našiel čas. Strážca ohňa zapisuje dátum do kroniky.',Andrej:'Andrej dorazil. Mestská hliadka preberá dohľad nad poriadkom.',Michal:'Michal rozložil oheň. Kto si prisadne?'}[p.name]||p.name+' · nová tvár pri ohni.';
@@ -188,7 +189,7 @@ function loadLog(){
   let l=$('log'),height=l.scrollHeight,top=l.scrollTop,wasNear=near(),last=messages.at(-1)?.id;
   if(!first&&!window.campPush?.active()&&ringEnabled&&document.hidden&&Date.now()-lastRing>3500){
    const known=new Set(messages.map(m=>m.id)),latest=ms(messages.at(-1)?.at??0);
-   if(rows.some(m=>m.by!==uid()&&!known.has(m.id)&&ms(m.at)>=latest)){
+   if(rows.some(m=>!m.hunt&&m.by!==uid()&&!known.has(m.id)&&ms(m.at)>=latest)){
     lastRing=Date.now();ring()
    }
   }
@@ -200,7 +201,7 @@ function loadLog(){
   }
   const incomingRoll=!first&&tab==='chat'&&!document.hidden&&wasNear&&next.at(-1)?.roll&&next.at(-1).by!==uid()&&!messages.some(m=>m.id===next.at(-1).id);
   messages=next;$('older').hidden=rows.length<max;renderLog();
-  if(incomingRoll)l.querySelectorAll('.message').item(next.length-1)?.querySelector('.rollBody')?.classList.add('rollingIn');
+  if(incomingRoll)Array.from(l.querySelectorAll('.message')).at(-1)?.querySelector('.rollBody')?.classList.add('rollingIn');
   if(first&&max>60)l.scrollTop=top+l.scrollHeight-height;
   else if(first||wasNear)bottom();
   else if(last!==messages.at(-1)?.id)$('down').hidden=false;
