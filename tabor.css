@@ -279,3 +279,29 @@ button.hunt.ghost{filter:drop-shadow(0 0 9px #83ffe2aa)}
  .brand img{width:40px}.brand{gap:6px}.brand small{letter-spacing:1.4px}
 }
 @media(max-width:360px){#purse{flex-direction:column;gap:1px;padding:4px 6px;font-size:11px}.brand img{width:34px}}
+
+/* Silvestrovská návšteva */
+.hunt.silvester svg{overflow:visible}
+.tipsyBody{transform-origin:53px 82px;animation:wobble 1.65s ease-in-out infinite alternate}
+.tipsyFeet{transform-origin:54px 84px;animation:wobble .37s ease-in-out infinite alternate-reverse}
+.tankard{transform-origin:54px 57px;animation:cheers 2.45s ease-in-out infinite}
+.tipsyStars{animation:glow 1.3s infinite alternate}
+@keyframes wobble{0%{transform:rotate(-16deg)}55%{transform:rotate(5deg) translateY(3px)}100%{transform:rotate(19deg) translateY(-2px)}}
+@keyframes cheers{0%,55%,100%{transform:rotate(0)}74%,84%{transform:rotate(-28deg)}}
+.worldFX,.worldFX *{pointer-events:none!important;user-select:none}
+.worldFX{position:fixed;inset:0;overflow:hidden;z-index:3;contain:strict}
+.worldFX span{position:absolute;display:block}
+.fx-ravens svg{width:100%;overflow:visible;filter:drop-shadow(0 1px 1px #ffdfa84a)}
+.pinion{transform-origin:27px 22px;animation:soar var(--wing) ease-in-out alternate infinite}
+@keyframes soar{to{transform:scaleY(-.74) rotate(15deg)}}
+.eyePair{top:48%;width:4%;height:2%;filter:drop-shadow(0 0 4px #f4a134)}
+.eyePair:before,.eyePair:after{content:'';position:absolute;top:0;width:36%;height:100%;border-radius:0 100%;background:#ffdf72;box-shadow:0 0 6px #ffb345}
+.eyePair:after{right:0;transform:scaleX(-1)}
+.fx-mist{background:radial-gradient(ellipse at 68% 63%,#e0e9fb7a,transparent 46%)}
+.fx-mist svg{position:absolute;height:34%;left:62%;top:29%;filter:blur(1.6px)}
+.glowBug{width:4px;height:4px;border-radius:50%;background:#ffffb1;box-shadow:0 0 5px 2px #caff5ab5,0 0 13px 3px #abed5d77}
+.glowBug:after{content:'';position:absolute;inset:-4px;border-radius:50%;background:#efff7d55;animation:glow var(--pulse) infinite alternate}
+@keyframes glow{from{opacity:.08}to{opacity:1}}
+.comet{top:7%;width:180px;height:2px;background:linear-gradient(90deg,transparent,#c9edff);filter:drop-shadow(0 0 6px #b1dbff)}
+.comet:after{content:'';position:absolute;right:0;top:-2px;background:white;width:6px;height:6px;border-radius:50%}
+@media(prefers-reduced-motion:reduce){.worldFX{display:none}.hunt.silvester *{animation:none}}

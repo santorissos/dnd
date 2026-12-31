@@ -2,6 +2,24 @@
 // Each visitor is built from local, fixed artwork. No profile text is inserted in SVG.
 function artwork(kind){
  const svg=(content,w=120,h=120)=>`<svg aria-hidden="true" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg"><g stroke="#15182b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">${content}</g></svg>`;
+ if(kind==='silvester')return svg(`
+ <g class="tipsyFeet"><path fill="#814629" d="M37 78L54 80L47 109L28 107L31 99L40 98Z"/><path fill="#643442" d="M56 77L72 78L76 97L88 102L86 110L63 108Z"/></g>
+ <g class="tipsyBody"><path fill="#65274b" d="M43 42Q28 40 4 91L20 84L15 96L55 80Z"/>
+ <path fill="#694d9d" d="M42 43L68 42L83 91Q49 103 20 86Z"/>
+ <path fill="#f3a741" d="M29 70L75 67L77 74L28 78Z"/>
+ <path stroke="#ffe2a1" d="M38 85H45M41 81V89M59 85H65M62 82V88"/>
+ <g class="tankard"><path fill="#623c87" d="M49 49L69 63L87 55L93 65L69 76L47 66Z"/>
+ <path fill="#ffc360" d="M88 43H108V48H115V65H105V72H86Z"/><path fill="#633024" d="M94 51V64M101 51V64"/>
+ <path fill="#fff1d2" d="M87 52C75 42 86 37 91 39C93 28 103 33 104 37C114 35 116 49 105 48L103 54L99 49L93 49Z"/>
+ <circle cx="87" cy="61" r="6" fill="#ffb28b"/></g>
+ <path fill="#e99874" d="M41 26H79V50L63 60L39 49Z"/>
+ <path fill="#fff0d6" d="M36 35L47 45L61 43L73 48L80 43Q81 64 58 68L45 62L35 67L39 54L29 52Z"/>
+ <path fill="#bb3c40" d="M18 37L37 25Q46 1 77 5L64 25L91 30Q59 39 18 37Z"/>
+ <circle cx="77" cy="6" r="5" fill="#fffbd7"/>
+ <path stroke="#ffe979" stroke-width="4" d="M38 27L66 25"/>
+ <path d="M48 40L55 38M72 38L76 40M52 56Q61 63 68 53" fill="none"/>
+ <ellipse cx="64" cy="44" rx="8" ry="6" fill="#ff6852"/>
+ <g fill="#ffdf77" stroke="#925414" stroke-width="1" class="tipsyStars"><path d="M18 4L21 11L28 13L21 16L18 23L15 16L8 13L15 11Z"/><path d="M98 11L100 16L106 18L100 20L98 26L96 20L90 18L96 16Z"/></g></g>`)
  if(kind==='mage')return runnerArt;
  if(['dragon','gold','storm'].includes(kind)){
   let art=dragonArt;
@@ -57,4 +75,60 @@ function artwork(kind){
  ${big?'<path fill="ivory" d="M69 55L66 46L76 55Z"/>':''}
  <path fill="${coat}" d="M43 54L60 68L83 58L86 69L59 80L36 65Z"/>${prop}
  <circle fill="${skin}" cx="79" cy="65" r="7"/></g>`)
+}
+
+// Decorative events have no hit target and never access the wallet.
+let scenery=null;
+function clearScenery(){if(scenery){scenery.remove();scenery=null}}
+function ambientVisit(s){
+ const night=s.phase==='night',dim=night||s.phase==='dusk',fog=s.sky==='fog';
+ const pool=night?['stars','eyes','flies']:['ravens'];
+ if(dim&&!night)pool.push('eyes','flies');
+ if(fog)pool.push('mist','mist','mist');
+ return paintScenery(pool[Math.floor(Math.random()*pool.length)])
+}
+function paintScenery(kind){
+ if(motion.matches||document.hidden||scenery)return;
+ const forest=document.querySelector('.painting .scene');
+ const local=['eyes','mist','flies'].includes(kind);
+ const rect=forest.getBoundingClientRect();
+ const inForest=local&&rect.top>=0&&rect.bottom<=innerHeight;
+ if(local&&!inForest&&kind!=='flies')return;
+ const el=scenery=E('div','','worldFX fx-'+kind);
+ el.setAttribute('aria-hidden','true');
+ (inForest?forest:document.body).append(el);
+ if(inForest)el.style.position='absolute';
+ const rnd=(a,b)=>a+Math.random()*(b-a);
+ let duration=6200;
+ if(kind==='ravens'){
+  duration=7800;
+  for(let i=0;i<7;i++){
+   const bird=E('span'),size=rnd(22,40),offset=Math.ceil(i/2);
+   bird.innerHTML='<svg viewBox="0 0 56 40"><path fill="#111925" d="M0 25L15 20L37 15L46 18L55 18L47 22L39 22Q29 28 14 24L3 29Z"/><path class="pinion" fill="#182132" d="M17 23L8 8L0 2L10 3L6 0Q31 3 35 20L30 24Z"/></svg>';
+   bird.style.cssText='width:'+size+'px;left:'+(-55-offset*38)+'px;top:'+(18+(i%2?1:-1)*offset*2.2)+'%;--wing:'+rnd(.28,.49)+'s';
+   el.append(bird);
+   bird.animate([{transform:'translate(0,0)'},{transform:'translate(48vw,-5vh)'},{transform:'translate(calc(100vw + 215px),4vh)'}],{duration:duration-rnd(0,450),fill:'forwards'})
+  }
+ }else if(kind==='stars'){
+  duration=1750;
+  const star=E('span','','comet');el.append(star);
+  star.animate([{transform:'translate(-190px,0) rotate(18deg)'},{transform:'translate(105vw,35vh) rotate(18deg)'}],{duration,fill:'forwards'})
+ }else if(kind==='eyes'){
+  duration=4600;
+  const pair=E('span','','eyePair');el.append(pair);
+  pair.style.left=Math.random()<.5?'8%':'85%';
+  pair.animate([{opacity:0},{opacity:1,offset:.26},{opacity:.9,offset:.48},{opacity:0,offset:.5},{opacity:.9,offset:.54},{opacity:0}],{duration,fill:'both'})
+ }else if(kind==='mist'){
+  el.innerHTML='<svg viewBox="0 0 80 135"><path fill="#1e3341" d="M5 130Q31 88 20 53L32 29Q25 12 41 4Q58 13 51 30L67 54L64 81L78 132L45 125Z"/><path d="M13 24L20 131" stroke="#263b47" stroke-width="4"/></svg>';
+  el.firstChild.animate([{transform:'translateX(-22px)',opacity:0},{opacity:.64},{transform:'translateX(26px)',opacity:0}],{duration,fill:'both'})
+ }else{
+  duration=9400;
+  for(let i=0;i<14;i++){
+   const spark=E('span','','glowBug');el.append(spark);
+   spark.style.cssText='left:'+rnd(4,96)+'%;top:'+rnd(45,96)+'%;--pulse:'+rnd(.65,1.9)+'s';
+   spark.animate(Array.from({length:6},(_,n)=>({transform:'translate('+rnd(-25,25)+'px,'+(-n*rnd(8,15))+'px)'})),{duration,easing:'ease-in-out',fill:'forwards'})
+  }
+ }
+ const fade=el.animate([{opacity:0},{opacity:1,offset:.16},{opacity:1,offset:.75},{opacity:0}],{duration,fill:'forwards'});
+ fade.onfinish=()=>{if(scenery===el)clearScenery()}
 }
