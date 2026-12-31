@@ -29,12 +29,14 @@ function encounter(roll,s,crowded,when=Date.now()){
 }
 function initHunt(){
  const id=uid(),toggle=$('eventsOn'),path='purses/'+id;
+ const ambient=$('ambientOn');
  const wallet=demo?null:ref(path);
  let state=null,loaded=demo,working=false,last=performance.now(),retry=0,sceneRest=0;
  let visit=null,timer,previous=0,typingUntil=0;
- try{toggle.checked=localStorage.getItem('camp-visits')!=='off'}catch{}
+ try{toggle.checked=localStorage.getItem('camp-visits')!=='off';ambient.checked=(localStorage.getItem('camp-fx')??localStorage.getItem('camp-visits'))!=='off'}catch{}
  function stats(s){
-  state=s;loaded=true;chronicle(s);
+  state=s;loaded=true;chronicle(s);updateCard(s);
+  $('wealth').textContent=(s?.gold||0)+' ✦';
   $('coinBalance').textContent=String(s?.gold||0);
   $('purse').setAttribute('aria-label','Mešec · '+(s?.gold||0)+' zlatiek');
   $('earned').textContent=String(s?.gold||0);$('caughtCount').textContent=String(s?.count||0);
@@ -45,11 +47,11 @@ function initHunt(){
  else F.onSnapshot(wallet,snap=>{
   if(!snap.metadata.hasPendingWrites)stats(snap.data()||null)
  },()=>{loaded=false;$('lastGuest').textContent='Mešec je nedostupný. Skontroluj pravidlá Firestore.';$('coinBalance').textContent='–';stop()});
- $('purse').onclick=()=>{jump('profile');$('lifeSettings').scrollIntoView({block:'center'})};
+ $('purse').onclick=()=>{jump('profile');$('lifeSettings').open=true;$('lifeSettings').scrollIntoView({block:'center'})};
 
  function typing(){
   const el=document.activeElement;
-  return el?.matches('input:not([type=checkbox]),select,[contenteditable=true],textarea:not(#msg)')||
+  return el?.matches('input:not([type=checkbox],[type=range]),[contenteditable=true],textarea:not(#msg)')||
    (el===$('msg')&&(el.value.trim().length>0||performance.now()<typingUntil))
  }
  $('msg').addEventListener('input',()=>{typingUntil=performance.now()+4500;if(visit)stop()});
@@ -59,7 +61,6 @@ function initHunt(){
    !typing()
  }
  function stop(){
-  clearScenery();
   if(!visit)return;
   clearTimeout(timer);visit.animation?.cancel();visit.el.remove();visit=null;
   $('tryEvent').disabled=!toggle.checked
@@ -222,12 +223,14 @@ function initHunt(){
   finally{working=false}
  }
  function sync(){
-  document.body.classList.toggle('noVisits',motion.matches||!toggle.checked);
+  document.body.classList.toggle('noVisits',motion.matches||!ambient.checked);
   $('tryEvent').disabled=!toggle.checked||!!visit;
   if(!active())stop();
+  if(!ambient.checked||motion.matches||document.hidden||!document.hasFocus())clearScenery();
   last=performance.now()
  }
- toggle.onchange=()=>{try{localStorage.setItem('camp-visits',toggle.checked?'on':'off')}catch{}sync()};
+ ambient.onchange=()=>{try{localStorage.setItem('camp-fx',ambient.checked?'on':'off')}catch{}sync()};
+ toggle.onchange=()=>{try{localStorage.setItem('camp-visits',toggle.checked?'on':'off');localStorage.setItem('camp-fx',ambient.checked?'on':'off')}catch{}sync()};
  $('tryEvent').onclick=()=>{if(!working&&!visit)show('mage',true,null)};
  document.addEventListener('keydown',e=>{
   if(visit&&active()&&document.activeElement!==$('msg')&&e.key.toLowerCase()==='k'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat){
@@ -241,17 +244,21 @@ function initHunt(){
  sync();
  setInterval(()=>{
   const now=performance.now(),elapsed=Math.min(1500,now-last);last=now;
-  if(!active()){stop();return}
+  if($('lifeSettings').open&&tab==='profile'){
+   $('pace').textContent='Návšteva prichádza náhodne, v priemere raz za '+(newYearsEve()?9:17)+' minút aktívneho času. Niekedy počkáš dlhšie.';
+   $('huntState').textContent=!toggle.checked?'Lov je vypnutý v Nastaveniach.':!loaded?'Čakám na mešec.':!navigator.onLine&&!demo?'Bez pripojenia.':retry>Date.now()?'Čakám na obnovenie spojenia.':!active()?'Lov má prestávku.':visit?'Návštevník je tu!':state?.start&&Date.now()-ms(state.start)<61000?'Krátky oddych po návšteve.':'Lov je aktívny.';
+  }
+  if(!active())stop();
+  if(!motion.matches&&ambient.checked&&!visit&&!working&&!document.hidden&&document.hasFocus()&&!$('app').hidden&&!typing()&&!document.querySelector('dialog[open]')&&!scenery&&Date.now()>=sceneRest&&eventChance(elapsed,6*60000)){
+   sceneRest=Date.now()+65000;ambientVisit(window.campState||{})
+  }
+  if(!active())return;
   if(working||visit)return;
   if(race&&!race.winner&&Date.now()-ms(race.start)<10000){receive(race);return}
   // Independent random draws during active time. No maximum wait, no queued visits.
   const nowMs=Date.now(),cooldown=state?.start&&nowMs-ms(state.start)<61000;
   if(loaded&&!cooldown&&nowMs>=retry&&eventChance(elapsed,newYearsEve(nowMs)?9*60000:17*60000)){
    start();return
-  }
-  if(!motion.matches&&!scenery&&nowMs>=sceneRest&&eventChance(elapsed,6*60000)){
-   sceneRest=nowMs+65000;
-   ambientVisit(window.campState||{})
   }
  },500)
 }

@@ -103,7 +103,7 @@ async function start(){
  refresh()
 }
 function off(){++job;enabled=loading=false;quiet();refresh()}
-for(const scene of document.querySelectorAll('.scene')){
+for(const scene of document.querySelectorAll('.scene,#audioPrefs')){
  const panel=document.createElement('div');panel.className='soundControls';
  panel.innerHTML='<button class="soundToggle" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="on" d="M16 8q4 4 0 8M19 5q7 7 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg><span></span></button><label hidden><input type="range" min="1" max="100" step="1" aria-label="Hlasitosť tábora"><output></output></label><div role="status" hidden></div>';
  const find=s=>panel.querySelector(s),toggle=find('button'),range=find('input');

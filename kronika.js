@@ -51,7 +51,7 @@ function fireworks(big){
  }));
  const start=performance.now();
  function frame(t){
-  if(document.hidden||motion.matches||!$('eventsOn').checked||t-start>bursts.at(-1).delay+1900){layer.remove();return}
+  if(document.hidden||motion.matches||!$('ambientOn').checked||t-start>bursts.at(-1).delay+1900){layer.remove();return}
   ctx.clearRect(0,0,w,h);
   for(const b of bursts){
    const f=(t-start-b.delay)/1800;
@@ -70,7 +70,7 @@ function fireworks(big){
 function festivities(announce){
  let year=0,next=Date.now()+45000;
  setInterval(()=>{
-  if(document.hidden||!document.hasFocus()||!$('eventsOn').checked||$('app').hidden)return;
+  if(document.hidden||!document.hasFocus()||!$('ambientOn').checked||$('app').hidden)return;
   const now=Date.now(),hour=+localHour.format(now);
   if(campCalendar.format(now)==='01/01'&&hour===0&&now%3600000<15000){
    const y=new Date(now+3600000).getUTCFullYear();

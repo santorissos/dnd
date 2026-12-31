@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101a1c"><meta name="robots" content="noindex"><title>Dračí Sabotéri</title>
-<link rel="stylesheet" href="tabor.css?v=18">
+<link rel="stylesheet" href="tabor.css?v=19">
 <meta name="apple-mobile-web-app-title" content="Dračí Sabotéri">
 <meta name="application-name" content="Dračí Sabotéri">
 <link rel="manifest" href="tabor.webmanifest?v=5">
@@ -60,27 +60,30 @@
  </div>
  <div id="ideaList"><p>Načítavam nápady…</p></div>
  </section>
- <section id="people" hidden><h2>Priatelia</h2><p>Bodka označuje aktivitu v posledných dvoch minútach.</p><div id="team"></div></section>
+ <section id="people" hidden><h2>Priatelia</h2><p>Ťukni na podobizeň a otvor kartu hráča. Bodka označuje aktivitu v posledných dvoch minútach.</p><div id="team"></div></section>
  <section id="profile" hidden><h2>Profil hráča</h2>
  <p>Tento profil patrí tebe. Podobizeň a titul ťa predstavujú ostatným v chate. Hernú postavu si zatiaľ vytvárať nemusíš.</p>
  <p>V Ohnisku sa dohadujeme, akú hru chceme. Čo by sa ti zišlo v hre alebo na webe? Napíš to do záložky <button type="button" class="ideaLink">Nápady</button>.</p><div id="account"></div>
-<div class="box" id="lifeSettings"><small>✦ LOV NÁVŠTEVNÍKOV</small><h3>Môj mešec</h3>
+<details class="grimoire" id="appearance"><summary>Moja podobizeň</summary>
+<div class="leaf"><p>Ťuknutím si vyber portrét. Titul ti môže zmeniť Strážca ohňa.</p><div id="faces"></div></div></details>
+<details class="grimoire" id="lifeSettings"><summary>Môj mešec <span id="wealth"></span></summary><div class="leaf">
 <div class="huntStats"><div><strong id="earned">–</strong> Zlatky</div><div><strong id="caughtCount">–</strong> Úlovky</div></div>
 <p id="lastGuest">Kontrolujem mešec…</p>
-<details class="grimoire"><summary>Kronika lovcov <span id="species"></span></summary><div id="atlas"></div><p id="oldCatches" hidden>Staršie úlovky sú v celkovom počte. Zo starej kroniky sa zachoval iba posledný druh.</p></details>
-<details class="grimoire"><summary>Tajné úspechy <span id="medals"></span></summary><div id="honours"></div></details>
 <p>⚔ Keď sú pri ohni aspoň dvaja, môže sa objaviť drak. Prvý úspešný lovec berie všetky zlatky. Ostatných návštevníkov lovíš sám.</p>
 <p>Ťukni na návštevníka alebo stlač <kbd>K</kbd>, kým nezmizne. Nikdy nevieš, kto pôjde okolo. Keď píšeš, návštevníci počkajú.</p>
-<label><input id="eventsOn" type="checkbox" checked> Náhodné udalosti na stránke</label>
-<details id="huntPractice"><summary>Tréning bez odmeny</summary>
+<p id="pace"></p><p id="huntState"></p><details id="huntPractice"><summary>Tréning bez odmeny</summary>
 <p>Skús chytiť potulného čarodejníka. Ostatných stretneš cestou.</p>
 <button type="button" id="tryEvent">Privolať čarodejníka</button>
 </details>
 <p class="clue">Les je iný za svitania, iný za búrky. A keď sa pri ohni zídeme všetci piati, možno zahliadneme niečo vzácne.</p>
-</div><div class="box"><h3>Pri ohni</h3>
-<p>Jeden hrnček za každého, kto bol aktívny za posledné dve minúty.</p>
-<p>Pri správe uvidí družina, komu sa zobrazila aspoň na sekundu. Po úprave sa počíta nové znenie.</p></div>
-<div class="box" id="pushPanel" hidden>
+</div></details>
+<details class="grimoire"><summary>Kronika lovcov <span id="species"></span></summary><div id="atlas"></div><p id="oldCatches" hidden>Staršie úlovky sú v celkovom počte. Zo starej kroniky sa zachoval iba posledný druh.</p></details>
+<details class="grimoire"><summary>Tajné úspechy <span id="medals"></span></summary><div class="leaf"><label for="badgeChoice">Odznak pri mene</label><select id="badgeChoice"><option value="">Bez odznaku</option></select><p id="badgeHint">Po prvom úspechu si môžeš vybrať jeho znak.</p></div><div id="honours"></div></details>
+<details class="grimoire" id="prefs"><summary>Nastavenia</summary><div class="leaf">
+<label><input id="eventsOn" type="checkbox" checked> Lov návštevníkov a drakov</label>
+<label><input id="ambientOn" type="checkbox" checked> Atmosféra lesa a ohňostroje</label>
+<label><input id="bellCheck" type="checkbox"> Zvonček správ na pozadí</label>
+<div id="audioPrefs"></div><div class="box" id="pushPanel" hidden>
 <h3>Upozornenia v telefóne</h3>
 <p>Drak ťa upozorní na nové správy aj pri zatvorenom webe. Meno a text zostanú v chate.</p>
 <label><input type="checkbox" id="pushIdeas"> Aj nové nápady</label>
@@ -89,12 +92,16 @@
 <button type="button" id="pushSave" hidden>Uložiť voľby</button>
 <button type="button" id="pushTest" hidden>Vyskúšať</button>
 <p id="pushInfo" role="status"></p></div>
-<details id="shortcut" class="box"><summary><img src="drak-d20-192.png" alt="" width="34" height="34">Pridať na plochu</summary>
+<div class="box"><h3>Pri ohni</h3>
+<p>Jeden hrnček za každého, kto bol aktívny za posledné dve minúty.</p>
+<p>Pri správe uvidí družina, komu sa zobrazila aspoň na sekundu. Po úprave sa počíta nové znenie.</p></div>
+</div></details>
+<details class="grimoire" id="userPrefs"><summary>Môj účet</summary><div class="leaf"><p id="identity"></p><button id="link" class="gold">Prepojiť s Google účtom</button> <button id="out">Odhlásiť sa</button><details id="shortcut" class="box"><summary><img src="drak-d20-192.png" alt="" width="34" height="34">Pridať na plochu</summary>
 <p>Na ploche hľadaj draka s názvom <strong>Dračí Sabotéri</strong>.</p>
-<p id="installWarning" hidden>Ak si chceš prístup zachovať aj v samostatnej aplikácii, odporúčam najprv prepojiť Google účet nižšie.</p>
+<p id="installWarning" hidden>Ak si chceš prístup zachovať aj v samostatnej aplikácii, odporúčam najprv prepojiť Google účet vyššie.</p>
 <button id="install" hidden>Pridať na plochu</button>
 <p>Na iPhone otvor stránku v Safari, ťukni na Zdieľať a vyber Pridať na plochu.</p>
-<p>Na Androide otvor ponuku ⋮ v Chrome a vyber Pridať na plochu alebo Inštalovať aplikáciu.</p></details><h3>Vyber si podobizeň</h3><div id="faces"></div><p id="identity"></p><button id="link" class="gold">Prepojiť s Google účtom</button> <button id="out">Odhlásiť sa</button></section>
+<p>Na Androide otvor ponuku ⋮ v Chrome a vyber Pridať na plochu alebo Inštalovať aplikáciu.</p></details></div></details></section>
  <section id="manage" hidden><h2>Správa tábora</h2>
  <form id="ticket" class="box"><h3>Nová pozvánka</h3>
  <label>Vzor<select id="kind"><option value="martin">Martin · dračia pošta</option><option value="andrej">Andrej · mestská hliadka</option><option value="veronika">Veronika · tajná technika ankety</option><option value="koky">Koky · zápis na výpravu</option><option value="host">Ďalší hosť</option></select></label>
@@ -109,7 +116,7 @@
  </section>
  </div></div>
 </main>
-<dialog id="portrait" aria-labelledby="portraitName"><form method="dialog"><button aria-label="Zavrieť portrét">✕</button></form><div id="portraitArt"></div><h2 id="portraitName"></h2><p id="portraitTitle"></p></dialog>
+<dialog id="portrait" aria-labelledby="portraitName"><form method="dialog"><button aria-label="Zavrieť kartu hráča">✕</button></form><div id="portraitArt"></div><h2 id="portraitName"></h2><p id="portraitTitle"></p><div id="cardStats"></div></dialog>
 <dialog id="editBox" class="campDialog" aria-labelledby="editTitle">
 <h3 id="editTitle">Upraviť správu</h3><form id="editForm"><textarea id="editBody" aria-label="Text správy" rows="5" maxlength="1200" required></textarea><p id="editError" role="alert"></p>
 <button class="gold">Uložiť</button> <button type="button" id="cancelEdit">Zrušiť</button></form></dialog>
@@ -119,4 +126,4 @@
 <div id="dieTypes"></div><p id="rollInfo" role="status">Výsledok uvidí celá družina v chate.</p>
 <button id="rollDie" class="gold">Hodiť D20</button></dialog>
 <dialog id="emojiPicker" aria-labelledby="emojiTitle"><div class="row"><h3 id="emojiTitle"></h3><button type="button" id="emojiClose" aria-label="Zavrieť">✕</button></div><div id="emojiList"></div></dialog>
-<script src="pocasie.js?v=10"></script><script src="ohen.js?v=5"></script><script src="zvuk.js?v=5"></script><script src="spojenie.js?v=8"></script><script src="push-config.js?v=1"></script><script src="push.js?v=1"></script><script src="napady.js?v=2"></script><script src="zivot.js?v=2"></script><script src="navstevy.js?v=2"></script><script src="kronika.js?v=1"></script><script src="lov.js?v=3"></script><script src="kocky.js?v=1"></script><script src="tabor.js?v=16"></script></body></html>
+<script src="pocasie.js?v=10"></script><script src="ohen.js?v=5"></script><script src="zvuk.js?v=6"></script><script src="spojenie.js?v=8"></script><script src="push-config.js?v=1"></script><script src="push.js?v=1"></script><script src="napady.js?v=2"></script><script src="zivot.js?v=2"></script><script src="navstevy.js?v=2"></script><script src="kronika.js?v=2"></script><script src="lov.js?v=4"></script><script src="kocky.js?v=1"></script><script src="tabor.js?v=17"></script></body></html>

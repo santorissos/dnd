@@ -326,3 +326,29 @@ button.hunt.ghost{filter:drop-shadow(0 0 9px #83ffe2aa)}
 .revel{position:fixed;inset:0;pointer-events:none;z-index:3}
 .hunt.race .visitorName{background:#53250f;border:1px solid #e8ba72;color:#ffecbe}
 #log .huntWin{color:#ffd27c;background:#58351755;padding:9px;border-radius:9px}
+
+/* Hráčske karty */
+.face.tile,#portraitArt .face.tile{background-image:url("tvare.webp");background-size:400% 400%;background-repeat:no-repeat;background-origin:border-box}
+#portraitArt .face{max-width:min(100%,290px,38dvh);max-height:38dvh}
+#portrait{overflow-y:auto;overscroll-behavior:contain}
+#portrait form button{background:#0d1e25ee}
+#cardStats{margin:12px auto 4px;max-width:350px}
+#cardStats .huntStats div{padding:9px}
+#cardStats p{font-size:14px;margin:10px 0}
+.wonList{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:12px}
+.wonList span{padding:5px 9px;border-radius:20px;border:1px solid #6d5943;font:13px system-ui;color:#e3cda4}
+.wonList .worn{border-color:#f5c980;color:#ffe1a3;background:#50381e}
+.badgeMark{color:#ffcd72;font-size:1.04em}
+#profile{scroll-margin:12px}
+#profile .leaf{padding:0 14px 14px}
+.leaf>p,.leaf .box p{font-size:14px;line-height:1.5}
+.leaf>label{display:block;padding:8px 0}
+.leaf input[type=checkbox]{accent-color:#e4b46a}
+#badgeChoice{max-width:100%;width:100%}
+#profile .grimoire[open]>summary{border-bottom:1px solid #ab885139;margin-bottom:8px}
+#huntState{color:#89dacf}
+#profile #shortcut summary{padding:0}
+#audioPrefs .soundControls{position:static;align-items:flex-start;margin:8px 0}
+#audioPrefs .soundToggle span{display:inline}
+#portrait .face.tile{display:block;margin:auto}
+@media(max-width:480px){#appearance .leaf{padding:0 6px 8px}#profile .grimoire>summary{padding:14px 10px}}

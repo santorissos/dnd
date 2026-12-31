@@ -11,8 +11,77 @@ function act(fn){return async e=>{e?.preventDefault();let b=e?.currentTarget;if(
 function btn(label,fn,cls=''){let b=E('button',label,cls);b.type='button';b.onclick=act(fn);return b}
 const portraits={"elfka":"Elfka","trpaslik":"Trpaslík","vlk":"Vlk","carodejka":"Čarodejka","drak":"Drak","bard":"Bard","liska":"Líška","mag":"Mág","rytierka":"Rytierka"};
 const symbols=["🍻","😂","❤️","👍","🐉","🔥","😍","🤣","😅","😭","😮","😎","🤔","🙈","😈","😇","🥳","🙃","🫡","👀","👏","🙏","👎","💪","🎲","⚔️","🛡️","🏹","🧙","💀","🐺","🦉","✨","🏆","🍗","💤"];
-const gallery=[...pictures.slice(0,3),'veronika','koky',...Object.keys(portraits),...pictures.slice(3)];
-function face(v){let el=E('img','','face');if(Object.prototype.hasOwnProperty.call(portraits,v)){el.src='portret-'+v+'.webp';el.alt=''}else if(Object.prototype.hasOwnProperty.call(names,v)){el.src=v+'.webp?v=4';el.alt=''}else el=E('span',v||'🐉','face');return el}
+const newFaces=['Trpasličí krčmár','Elfský hraničiar','Temná čarodejnica','Ryšavá bojovníčka','Goblin alchymista','Nekromant','Paladin','Mačací zlodej','Starý knihovník','Mímik','Pirátska kapitánka','Jašterí šaman','Sova učenka','Orčí kováč','Mesačná kňažka','Polovičník hudobník'];
+const faceKeys=newFaces.map((_,i)=>'tvar'+i);
+const gallery=[...faceKeys,...Object.keys(portraits),...pictures.slice(3)];
+const medalList=honours(null);
+function badge(p){
+ const i=p?.badge;
+ if(!Number.isInteger(i)||!p.record?.won?.[i])return '';
+ return ' '+medalList[i][3]
+}
+function named(p,name){
+ const label=E('strong',name);
+ if(badge(p)){
+  const mark=E('span',badge(p),'badgeMark');
+  mark.title=medalList[p.badge][0];mark.setAttribute('aria-label',mark.title);
+  label.append(mark)
+ }
+ return label
+}
+let privateRecord;
+function updateCard(s){
+ const record={gold:s?.gold||0,count:s?.count||0,post:counts(s).post||0,won:honours(s).map(x=>!!x[2])};
+ privateRecord=record;
+ badgeMenu();
+ if(!record.count)return;
+ const old=me.record;
+ if(old&&old.count===record.count&&old.gold===record.gold&&old.post===record.post&&String(old.won)===String(record.won))return;
+ // Only a summary leaves the owner's purse. Membership is checked by Firestore.
+ put('party/'+uid(),{record},true).catch(()=>toast('Kartu sa nepodarilo aktualizovať. Mešec ostáva uložený.'))
+}
+function badgeMenu(){
+ const select=$('badgeChoice'),record=privateRecord||me?.record;
+ if(!record)return;
+ select.replaceChildren(new Option('Bez odznaku',''));
+ medalList.forEach(([title,,,sign],i)=>{if(record.won[i])select.add(new Option(sign+' '+title,String(i)))});
+ select.value=Number.isInteger(me.badge)&&record.won[me.badge]?String(me.badge):'';
+ select.disabled=select.options.length===1;
+ $('badgeHint').textContent=select.disabled?'Po prvom úspechu si môžeš vybrať jeho znak.':'Odznak uvidia kamaráti v chate a pri tvojej podobizni.';
+ select.onchange=async()=>{
+  const value=select.value;
+  select.disabled=true;
+  try{await put('party/'+uid(),{badge:value===''?-1:Number(value)},true)}
+  catch(e){fail(e)}
+  finally{badgeMenu()}
+ }
+}
+function drawCard(p){
+ clear('portraitArt',face(p.avatar));
+ $('portraitName').textContent=p.name+badge(p);
+ $('portraitTitle').textContent=p.title||'';
+ const r=(p.id===uid()?privateRecord:null)||p.record;
+ if(!r){clear('cardStats',E('p','Lovec zatiaľ nemá záznam v kronike.'));return}
+ const stats=E('div','','huntStats');
+ for(const [qty,title] of [[r.gold,'Zlatky'],[r.count,'Úlovky']]){
+  const cell=E('div');cell.append(E('strong',String(qty)),title);stats.append(cell)
+ }
+ const badges=E('div','','wonList');
+ medalList.forEach(([title,,,sign],i)=>{
+  if(r.won[i])badges.append(E('span',sign+' '+title,p.badge===i?'worn':''))
+ });
+ clear('cardStats',stats);
+ if(r.post)$('cardStats').append(E('p','Martinov posol · '+r.post+'×'));
+ if(badges.childElementCount)$('cardStats').append(badges)
+}
+function face(v){
+ const i=faceKeys.indexOf(v);
+ if(i>=0){
+  const pic=E('span','','face tile');
+  pic.style.backgroundPosition=(i%4*100/3)+'% '+(Math.floor(i/4)*100/3)+'%';
+  pic.setAttribute('aria-hidden','true');return pic
+ }
+ let el=E('img','','face');if(Object.prototype.hasOwnProperty.call(portraits,v)){el.src='portret-'+v+'.webp';el.alt=''}else if(Object.prototype.hasOwnProperty.call(names,v)){el.src=v+'.webp?v=4';el.alt=''}else el=E('span',v||'🐉','face');return el}
 const who=id=>party.find(x=>x.id===id);
 
 const uid=()=>user.uid;
@@ -60,17 +129,15 @@ function person(m){
  const row=E('div','','person'),info=E('div'),dot=E('i'),p=presence.find(x=>x.id===m.id);
  const live=m.id===uid()||!!p&&Date.now()-ms(p.seen)<120000;
  dot.className=live?'live':'';dot.title=live?'Nedávno aktívny':'Bez nedávnej aktivity';dot.setAttribute('aria-label',dot.title);
- info.append(E('strong',m.name),E('em',m.title));row.append(portraitButton(m),info,dot);return row
+ info.append(named(m,m.name),E('em',m.title));row.append(portraitButton(m),info,dot);return row
 }
 function portraitButton(p){
  if(!p)return face();
  const b=btn('',()=>{
-  clear('portraitArt',face(p.avatar));
-  $('portraitName').textContent=p.name;
-  $('portraitTitle').textContent=p.title||'';
+  drawCard(p);$('portrait').dataset.player=p.id;
   $('portrait').showModal()
  },'portraitButton');
- b.append(face(p.avatar));b.setAttribute('aria-label','Zväčšiť portrét – '+p.name);return b
+ b.append(face(p.avatar));b.setAttribute('aria-label','Karta hráča – '+p.name);return b
 }
 function roster(){
  updateCups(party.filter(m=>m.id===uid()||presence.some(p=>p.id===m.id&&Date.now()-ms(p.seen)<120000)));
@@ -82,7 +149,11 @@ function roster(){
  $('typing').textContent=typing.length?typing.join(', ')+(typing.length>1?' píšu…':' píše…'):'';
 }
 function profile(){
- clear('faces',...gallery.map(pic=>{let b=btn('',()=>put('party/'+uid(),{avatar:pic},true));b.append(face(pic));b.setAttribute('aria-label',portraits[pic]||names[pic]||pic);b.setAttribute('aria-pressed',String(me.avatar===pic));return b}));
+ badgeMenu();
+ if($('portrait').open){
+  const p=who($('portrait').dataset.player);if(p)drawCard(p);else $('portrait').close()
+ }
+ clear('faces',...gallery.map(pic=>{let b=btn('',()=>put('party/'+uid(),{avatar:pic},true));b.append(face(pic));b.setAttribute('aria-label',newFaces[faceKeys.indexOf(pic)]||portraits[pic]||names[pic]||pic);b.setAttribute('aria-pressed',String(me.avatar===pic));return b}));
  $('installWarning').hidden=demo||!user.isAnonymous;
  $('identity').textContent=demo?'Skúšobný profil.':user.isAnonymous?'Prístup je uložený len v tomto prehliadači. Pred zmenou zariadenia si prepoj Google účet.':'Prihlásenie cez Google · '+user.email;
  $('link').hidden=demo||!user.isAnonymous;$('out').hidden=demo||user.isAnonymous;
@@ -136,6 +207,7 @@ function labelDays(){
   line.textContent=day===today.toDateString()?'Dnes':day===yesterday.toDateString()?'Včera':dayFormat.format(date)
  }
 }
+const arrivalLines=new Map();
 function renderLog(){
  const log=$('log'),old=log.scrollTop,atEnd=near();
  const first=messages.length===max?ms(messages[0].at):0;
@@ -149,11 +221,13 @@ function renderLog(){
   if(wyrms.includes(m.hunt)){list.push(E("p",victory(m)+" · "+hourFormat.format(at),"arrival huntWin"));continue}
   if(m.arrival){
    const p=m.arrival;
-   const line={Koky:'Koky si prisadol. Prednáška sa ruší, kocky ostávajú.',Veronika:'Veronika si prisadla. Martinovi sa práve uvoľnil večer.',Martin:'Martin si našiel čas. Strážca ohňa zapisuje dátum do kroniky.',Andrej:'Andrej dorazil. Mestská hliadka preberá dohľad nad poriadkom.',Michal:'Michal rozložil oheň. Kto si prisadne?'}[p.name]||p.name+' · nová tvár pri ohni.';
+   const original={Koky:'Koky si prisadol. Prednáška sa ruší, kocky ostávajú.',Veronika:'Veronika si prisadla. Martinovi sa práve uvoľnil večer.',Martin:'Martin si našiel čas. Strážca ohňa zapisuje dátum do kroniky.',Andrej:'Andrej dorazil. Mestská hliadka preberá dohľad nad poriadkom.',Michal:'Michal rozložil oheň. Kto si prisadne?'}[p.name]||p.name+' · nová tvár pri ohni.';
+   const line=arrivalLines.get(p.id)||[original,p.name+' · V lese praskla vetvička. Už sme o jedného viac.',p.name+' · Ďalší hrnček pri ohni. Kto má na starosti čaj?'][Math.floor(Math.random()*3)];
+   arrivalLines.set(p.id,line);
    list.push(E('p','✦  '+line+'  ·  '+hourFormat.format(ms(m.at)),'arrival'));continue
   }
   const item=E('div','','message'+(m.by===uid()?' mine':'')),box=E('div'),body=E('div','','body');
-  box.append(E('strong',m.name+(who(m.by)?.title==='Strážca ohňa'?' · Strážca ohňa':'')),E('time',hourFormat.format(ms(m.at))));
+  box.append(named(who(m.by),m.name+(who(m.by)?.title==='Strážca ohňa'?' · Strážca ohňa':'')),E('time',hourFormat.format(ms(m.at))));
   item.dataset.mid=m.id;
   if(m.revision)box.append(E('span',' · upravené','edited'));
   if(m.reply){let orig=messages.find(x=>x.id===m.reply);box.append(E('blockquote',orig?orig.name+' · '+orig.body.slice(0,125):'Pôvodná správa nie je načítaná.'))}
@@ -236,6 +310,7 @@ function initChat(){
   const prompt=installer;installer=null;$('install').hidden=true;
   try{await prompt.prompt()}catch{toast('Skús pridanie cez ponuku prehliadača.')}
  };
+ $('bellCheck').onchange=()=>$('bell').click();
  $('bell').onclick=async()=>{
   const b=$('bell');b.disabled=true;
   try{
@@ -245,7 +320,7 @@ function initChat(){
     toast('Zvonček je zapnutý pre túto kartu na pozadí.')
    }else{ringEnabled=false;await bellAudio.suspend();toast('Zvonček je vypnutý.')}
   }catch{ringEnabled=false;toast('Zvuk sa nepodarilo spustiť.')}
-  finally{b.disabled=false;b.setAttribute('aria-pressed',String(ringEnabled))}
+  finally{b.disabled=false;$('bellCheck').checked=ringEnabled;b.setAttribute('aria-pressed',String(ringEnabled))}
  };
  setInterval(labelDays,60000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)labelDays()});
@@ -321,7 +396,9 @@ function initAdmin(){
 function enter(){
  $('gate').hidden=true;$('app').hidden=false;
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>jump(b.dataset.tab));
- $('self').onclick=()=>jump('profile');
+ const greetings=['Prisadni si, postavu zatiaľ netreba.','Kocky oddychujú. Čo podnikneme?','Oheň horí, miesto pre teba je voľné.','Hrnček je tvoj. Čo máš nové?','Ak stretneš posla, opýtaj sa ho na Martina.'];
+ document.querySelector('#welcome strong').textContent=greetings[Math.floor(Math.random()*greetings.length)];
+ $('self').onclick=()=>{jump('profile');$('profile').scrollIntoView({block:'start'})};
  const welcomeKey='saboteri-welcome-1-'+uid();
  if(!demo)try{welcomeHidden=localStorage.getItem(welcomeKey)==='hidden'}catch{}
  $('hideWelcome').onclick=()=>{
