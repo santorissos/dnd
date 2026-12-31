@@ -238,3 +238,44 @@ nav{margin:0 0 18px;border-color:#58727877;gap:12px}nav button{padding:10px 12px
 }
 @keyframes rollIn{0%{transform:translate(50px,-12px) rotate(540deg)}38%{transform:translate(28px,0) rotate(230deg)}60%{transform:translate(17px,-9px) rotate(150deg)}85%{transform:translate(3px,0) rotate(30deg)}}
 @keyframes showScore{0%,75%{opacity:0}100%{opacity:1}}
+
+.purseGroup{display:flex;align-items:center;gap:12px;min-width:0}
+.purseGroup #self{max-width:none;min-width:0}
+#purse{display:inline-flex;align-items:center;gap:7px;border-radius:22px;border-color:#967241;padding:7px 12px;color:#ffe0a2;background:linear-gradient(#423425,#201d1b);font-variant-numeric:tabular-nums}
+.coin{display:inline-grid;place-items:center;background:radial-gradient(circle at 30% 20%,#fff5b2,#eaa933 53%,#98580c);width:21px;height:21px;line-height:1;color:#854811;border:1px solid #ffdc72;border-radius:50%;box-shadow:inset 0 0 0 2px #ac640d99,0 1px 5px #0a0909;font-size:14px}
+#lifeSettings{background:radial-gradient(ellipse at 90% 0,#3d3825 0,transparent 36%),#0c1c25;border-color:#82613b}
+#lifeSettings h3{margin:6px 0 12px;font-size:25px}
+#lifeSettings p{font-size:14px}#lifeSettings .clue{font:italic 16px/1.45 Georgia;color:#e3c18a}
+.huntStats{display:flex;gap:9px}.huntStats div{flex:1;background:#0a141ba1;border:1px solid #574c38;border-radius:11px;padding:12px;font-size:14px;color:#dbc299}
+.huntStats strong{display:block;color:#ffcc71;font:27px Georgia;font-variant-numeric:tabular-nums}
+#huntPractice{margin:15px 0;padding:12px 0;border-block:1px solid #624b3388}
+#huntPractice select{max-width:100%;font-size:15px}
+.huntVoice{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#huntNotice{position:fixed;pointer-events:none;z-index:9;left:50%;top:12%;transform:translateX(-50%);width:max-content;max-width:92vw;color:#ffdfa2;background:#172522f7;border:1px solid #d5a35b;padding:12px 18px;font:18px Georgia;text-align:center;border-radius:15px;box-shadow:0 6px 20px #0007}
+.goldSpark{position:fixed;pointer-events:none;z-index:8;color:#ffe574;text-shadow:0 0 8px #f1740e;font-size:22px}
+.visitor.hunt,.visitor.hunt:enabled:hover{display:block;position:fixed;bottom:auto;left:0;pointer-events:auto;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent;background:transparent;border:0;padding:0;z-index:5;width:clamp(82px,9vw,116px);filter:drop-shadow(0 3px 4px #001017ad)}
+.visitor.hunt:is(.ice,.troll),.visitor.hunt:is(.ice,.troll):enabled:hover{width:clamp(98px,10vw,140px)}
+.visitor.hunt:is(.knight,.dragon),.visitor.hunt:is(.knight,.dragon):enabled:hover{width:clamp(130px,15vw,190px)}
+button.hunt.gold{filter:drop-shadow(0 0 10px #ffc53cbb)}
+button.hunt.storm{filter:drop-shadow(0 0 9px #8ce2ff)}
+button.hunt.ghost{filter:drop-shadow(0 0 9px #83ffe2aa)}
+.hunt.leftward svg{transform:scaleX(-1)}
+.visitorName{position:absolute;top:97%;left:50%;transform:translate(-50%,0);border-radius:11px;color:#ffe8b6;font:600 11px/1.4 system-ui;white-space:nowrap;padding:3px 8px;background:#05111eda;border:1px solid #d3974e80}
+.hunt .hoof{transform-origin:5px 2px;animation:gallop .26s ease-in-out infinite alternate}
+.hunt .hoof.late{animation-delay:-.26s}
+.hunt .saddle,.hunt .mane{animation:ride .26s infinite alternate ease-in-out}
+.hunt .floatWisp{animation:ride 1.1s infinite alternate ease-in-out}
+.hunt .batFlap{transform-origin:60px 58px;animation:flap .27s infinite alternate}
+.hunt .zap{animation:flashBolt 1.3s infinite alternate}
+@keyframes gallop{from{transform:rotate(-48deg)}to{transform:rotate(53deg)}}
+@keyframes ride{to{transform:translateY(-5px)}}
+@keyframes flap{from{transform:scaleY(1.3)}to{transform:scaleY(-.74)}}
+@keyframes flashBolt{from{opacity:.3}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.hunt *, .hunt{animation:none!important}}
+@media(max-width:550px){
+ .purseGroup{gap:4px}#purse{padding:5px 7px;gap:4px;font-size:13px}.coin{width:17px;height:17px;font-size:11px}
+ #coinBalance{max-width:7ch;overflow-wrap:anywhere}
+ header .brand h1{font-size:clamp(21px,6.6vw,31px);letter-spacing:-.7px}
+ .brand img{width:40px}.brand{gap:6px}.brand small{letter-spacing:1.4px}
+}
+@media(max-width:360px){#purse{flex-direction:column;gap:1px;padding:4px 6px;font-size:11px}.brand img{width:34px}}

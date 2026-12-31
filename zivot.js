@@ -82,7 +82,7 @@ function updateCups(members){
  }))
 }
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
-let visitor,visitTimer;
+let visitor;
 const dragonArt=`<svg viewBox="0 0 220 145" xmlns="http://www.w3.org/2000/svg">
 <defs><linearGradient id="jade" x2="0.35" y2="1"><stop stop-color="#98f1c0"/><stop offset=".46" stop-color="#187776"/><stop offset="1" stop-color="#062036"/></linearGradient>
 <linearGradient id="wing" x2="1" y2=".6"><stop stop-color="#b85922"/><stop offset=".5" stop-color="#ffbf52"/><stop offset="1" stop-color="#8f311f"/></linearGradient>
@@ -108,45 +108,8 @@ const runnerArt=`<svg viewBox="0 0 104 116" xmlns="http://www.w3.org/2000/svg">
 <path fill="#eee2c3" d="M49 41Q65 48 73 40Q85 63 54 61L58 55L47 53Z"/>
 <path fill="#4a517b" d="M27 33L44 24Q49 10 76 3L69 18L74 28L88 37Q64 41 27 33Z"/>
 <path stroke="#ffe494" d="M43 25L73 29M60 39L61 40M71 39L72 40"/></g></g></svg>`;
-function stopVisit(){if(visitor){visitor.remove();visitor=null}}
-function mayVisit(){return !motion.matches&&!document.hidden&&!$('app').hidden&&$('eventsOn').checked}
-function visit(kind=Math.floor(Math.random()*3)){
- if(!mayVisit())return;
- stopVisit();
- const el=visitor=E('div','','visitor '+['dragon','runner','stars'][kind]);
- el.setAttribute('aria-hidden','true');
- el.innerHTML=[dragonArt,runnerArt,'<i></i><i></i><i></i>'][kind];
- document.body.append(el);
- const distance=innerWidth+el.offsetWidth+20;
- const reverse=kind!==2&&Math.random()<.5;
- const track=kind===0?[0,-38,14,-20,0]:kind===1?[0,0]:[0,innerHeight*.44];
- const frames=track.map((y,i)=>{
-  let f=i/(track.length-1);if(reverse)f=1-f;
-  return {transform:'translate3d('+Math.round(-el.offsetWidth-10+distance*f)+'px,'+y+'px,0) scaleX('+(reverse?-1:1)+')'}
- });
- const run=el.animate(frames,{duration:kind===2?2050:kind===1?5500:6800,easing:'linear'});
- run.onfinish=()=>{el.remove();if(visitor===el)visitor=null}
-}
-function scheduleVisit(first=false){
- clearTimeout(visitTimer);
- visitTimer=setTimeout(()=>{
-  if(mayVisit()&&!visitor&&!document.querySelector('dialog[open]')&&!document.activeElement.matches('input,textarea,select'))visit();
-  scheduleVisit()
- },first?25000+Math.random()*20000:105000+Math.random()*165000)
-}
 function initLife(){
- const toggle=$('eventsOn');
- try{toggle.checked=localStorage.getItem('camp-visits')!=='off'}catch{}
- function sync(){
-  document.body.classList.toggle('noVisits',motion.matches||!toggle.checked);
-  $('tryEvent').disabled=motion.matches||!toggle.checked;toggle.disabled=motion.matches;
-  $('tryEvent').textContent=motion.matches?'Pohyb je obmedzený v zariadení':'Privolať návštevu';
-  if(!mayVisit())stopVisit()
- }
- toggle.onchange=()=>{try{localStorage.setItem('camp-visits',toggle.checked?'on':'off')}catch{}sync()};
- let next=Math.floor(Math.random()*3);
- $('tryEvent').onclick=()=>{visit(next++%3);scheduleVisit()};
- motion.addEventListener('change',sync);document.addEventListener('visibilitychange',()=>{dwell.clear();sync()});
+ document.addEventListener('visibilitychange',()=>dwell.clear());
  window.addEventListener('blur',()=>dwell.clear());
- sync();scheduleVisit(true);setInterval(trackReads,400)
+ setInterval(trackReads,400);initHunt()
 }
