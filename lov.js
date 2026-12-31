@@ -27,14 +27,51 @@ function encounter(roll,s,crowded,when=Date.now()){
  if(wet&&roll<850)return 'dwarf';
  return ['mage','dwarf','elf'][roll%3]
 }
+const campDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Bratislava',year:'numeric',month:'2-digit',day:'2-digit'});
+function festival(now){
+ return ['31/12','01/01','24/12','25/12','26/12'].includes(campCalendar.format(now))
+}
+function huntingClock(id){
+ const key='hunt-clock-1-'+id;
+ let clock={},lastSave=0;
+ function load(){
+  try{clock=JSON.parse(localStorage.getItem(key))||{}}catch{}
+ }
+ function save(){
+  try{localStorage.setItem(key,JSON.stringify(clock))}catch{}
+  lastSave=performance.now()
+ }
+ load();window.addEventListener('pagehide',save);
+ document.addEventListener('visibilitychange',()=>document.hidden?save():load());
+ window.addEventListener('storage',e=>{if(e.key===key)load()});
+ return {
+  tick(now,dt,start){
+   const day=campDate.format(now);
+   if(clock.day!==day)clock={day,active:0,waiting:0};
+   if(start&&clock.ticket!==start){
+    clock.ticket=start;clock.waiting=0;
+    if(campDate.format(start)===day)clock.used=true;
+    save()
+   }
+   clock.active+=dt;clock.waiting+=dt;
+   if(performance.now()-lastSave>=5000)save();
+   const bonus=!clock.used&&clock.active<=180000;
+   const pity=1+Math.min(5,Math.max(0,clock.waiting-600000)/90000);
+   return (festival(now)?165000:340000)/(bonus?2:1)/pity
+  },
+  reset(){clock.used=true;clock.waiting=0;save()}
+ }
+}
+
 function initHunt(){
  const id=uid(),toggle=$('eventsOn'),path='purses/'+id;
- const ambient=$('ambientOn');
+ const ambient=$('ambientOn'),clock=huntingClock(id);
  const wallet=demo?null:ref(path);
  let state=null,loaded=demo,working=false,last=performance.now(),retry=0,sceneRest=0;
  let visit=null,timer,previous=0,typingUntil=0;
  try{toggle.checked=localStorage.getItem('camp-visits')!=='off';ambient.checked=(localStorage.getItem('camp-fx')??localStorage.getItem('camp-visits'))!=='off'}catch{}
  function stats(s){
+  if(demo&&s)memory.set(path,s);
   state=s;loaded=true;chronicle(s);updateCard(s);
   $('wealth').textContent=(s?.gold||0)+' ✦';
   $('coinBalance').textContent=String(s?.gold||0);
@@ -43,7 +80,7 @@ function initHunt(){
   $('lastGuest').textContent=s?.last?'Posledný úlovok · '+(guests[s.last]?.[0]||'Neznámy pútnik'):'Prvý úlovok ešte len čaká.';
   if(visit&&!visit.shared&&!visit.practice&&(state?.caught||state?.ticket!==visit.ticket))stop()
  }
- if(demo)stats(null);
+ if(demo){window.demoWallet=stats;stats(null)}
  else F.onSnapshot(wallet,snap=>{
   if(!snap.metadata.hasPendingWrites)stats(snap.data()||null)
  },()=>{loaded=false;$('lastGuest').textContent='Mešec je nedostupný. Skontroluj pravidlá Firestore.';$('coinBalance').textContent='–';stop()});
@@ -92,14 +129,17 @@ function initHunt(){
   return party.filter(p=>p.id!==id&&presence.some(x=>x.id===p.id&&Date.now()-ms(x.seen)<120000))
  }
  function receive(h){
-  race=h;
+  race=h;latestRace=h;
   if(visit?.shared&&(h?.ticket!==visit.ticket||h.winner))stop();
-  if(!h||h.winner||!h.start||!wyrms.includes(h.kind)||displayed===h.ticket)return;
+  if(!h||h.winner||!h.start||!Object.hasOwn(guests,h.kind)||displayed===h.ticket)return;
   const age=Math.max(0,Date.now()-ms(h.start));
   if(age>9500||!active()||!loaded||visit||!party.length)return;
   displayed=h.ticket;
-  show(h.kind,false,h.ticket,true,age)
+  const observer=!!h.issuer&&!h.practice&&(admin||h.issuer===id);
+  if(!h.practice)clock.reset();
+  show(h.kind,!!h.practice,h.ticket,true,age,observer)
  }
+ if(demo)window.demoHunt=receive;
  if(!demo)F.onSnapshot(arena,{includeMetadataChanges:true},snap=>{
   if(!snap.metadata.hasPendingWrites&&!snap.metadata.fromCache)receive(snap.data())
  },()=>{$('lastGuest').textContent='Spoločný lov je nedostupný. Skontroluj pravidlá Firestore.'});
@@ -140,7 +180,7 @@ function initHunt(){
   })
  }
  async function collect(v){
-  if(visit!==v||v.busy||!active())return;
+  if(visit!==v||v.busy||v.observer||!active())return;
   v.busy=true;const r=v.el.getBoundingClientRect();stop();sparkle(r);
   const [name,amount]=guests[v.kind];
   if(v.practice){announce('Tréning · '+name+' · bez odmeny');return}
@@ -157,7 +197,7 @@ function initHunt(){
   }catch(e){if(v.shared&&(e.message==='lost'||race?.winner))announce('Niekto bol rýchlejší!');else announce('Úlovok sa nepodarilo potvrdiť. Skontroluj pripojenie.')}
   finally{working=false}
  }
- function show(kind,practice,ticket,shared=false,age=0){
+ function show(kind,practice,ticket,shared=false,age=0,observer=false){
   if(visit||!active())return;
   clearScenery();
   const [name,gold,seconds]=guests[kind],el=E('button','','visitor hunt '+kind);
@@ -167,10 +207,11 @@ function initHunt(){
   if(['dragon','gold','storm'].includes(kind))el.classList.add('dragon');
   if(kind==='mage')el.classList.add('runner');
   if(shared)el.classList.add('race');
-  const label=E('span',shared?'⚔ '+name:practice?'Tréning':name,'visitorName');el.append(label);
+  if(observer){el.disabled=true;el.classList.add('observer');el.setAttribute('aria-label','Sleduješ · '+name)}
+  const label=E('span',observer?'Sleduješ · '+name:practice?'Tréning':shared?'⚔ '+name:name,'visitorName');el.append(label);
   el.style.top=(flying?18+Math.random()*18:49+Math.random()*15)+'vh';
   document.body.append(el);
-  const v=visit={kind,el,ticket,practice,shared};
+  const v=visit={kind,el,ticket,practice,shared,observer};
   $('tryEvent').disabled=true;
   el.onclick=()=>collect(v);
   el.onpointerdown=e=>{if(e.isPrimary&&e.button===0){v.animation?.pause();setTimeout(()=>{if(visit===v)v.animation?.play()},230)}};
@@ -190,9 +231,9 @@ function initHunt(){
    v.animation=el.animate(frames,{duration:(shared?10000-age:seconds*1000),easing:'linear',fill:'both'});
    v.animation.onfinish=()=>escapeVisit(v)
   }
-  $('huntVoice').textContent=(shared?'Spoločný lov. ':practice?'Tréning. ':'')+name+'. Na chytenie stlač K.'
+  $('huntVoice').textContent=observer?'Sleduješ lov. '+name:(shared?'Spoločný lov. ':practice?'Tréning. ':'')+name+'. Na chytenie stlač K.'
  }
- async function start(){
+ async function start(extra=false){
   if(working||visit||!loaded||!active()||!navigator.onLine&&!demo)return;
   working=true;
   const ticket=token(),crowded=party.length>=5&&$('cups').childElementCount>=5;
@@ -213,10 +254,13 @@ function initHunt(){
    }
    if(!d||d.ticket!==ticket||d.caught)return;
    const msStart=demo?d.start:d.start.seconds*1000+Math.floor(d.start.nanoseconds/1000000);
-   const kind=encounter(msStart%1000,window.campState||{},d.crowded,msStart);
+   clock.reset();
+   const camp=window.campState||{},roll=msStart%1000;
+   let kind=encounter(roll,{...camp,sky:camp.originalSky||camp.sky},d.crowded,msStart);
+   if(extra&&wyrms.includes(kind))kind='mage';
    if(wyrms.includes(kind)){
     const others=rivals();
-    if(others.length)await launch(kind,ticket,others);
+    if(others.length&&(!race||Date.now()-ms(race.start)>=61000))await launch(kind,ticket,others);
     else show('mage',false,ticket)
    }else show(kind,false,ticket)
   }catch{retry=Date.now()+90000;$('lastGuest').textContent='Návštevu sa nepodarilo overiť. Ďalší pokus prebehne neskôr.'}
@@ -233,7 +277,7 @@ function initHunt(){
  toggle.onchange=()=>{try{localStorage.setItem('camp-visits',toggle.checked?'on':'off');localStorage.setItem('camp-fx',ambient.checked?'on':'off')}catch{}sync()};
  $('tryEvent').onclick=()=>{if(!working&&!visit)show('mage',true,null)};
  document.addEventListener('keydown',e=>{
-  if(visit&&active()&&document.activeElement!==$('msg')&&e.key.toLowerCase()==='k'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat){
+  if(visit&&!visit.observer&&active()&&document.activeElement!==$('msg')&&e.key.toLowerCase()==='k'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat){
    e.preventDefault();collect(visit)
   }
  });
@@ -245,11 +289,11 @@ function initHunt(){
  setInterval(()=>{
   const now=performance.now(),elapsed=Math.min(1500,now-last);last=now;
   if($('lifeSettings').open&&tab==='profile'){
-   $('pace').textContent='Návšteva prichádza náhodne, v priemere raz za '+(newYearsEve()?9:17)+' minút aktívneho času. Niekedy počkáš dlhšie.';
+   $('pace').textContent='Náhodné stretnutia približne každých '+(festival(Date.now())?'3 až 4':'5 až 7')+' minút aktívneho času. Väčšia šanca pri prvej návšteve dňa a po 10 minútach čakania.';
    $('huntState').textContent=!toggle.checked?'Lov je vypnutý v Nastaveniach.':!loaded?'Čakám na mešec.':!navigator.onLine&&!demo?'Bez pripojenia.':retry>Date.now()?'Čakám na obnovenie spojenia.':!active()?'Lov má prestávku.':visit?'Návštevník je tu!':state?.start&&Date.now()-ms(state.start)<61000?'Krátky oddych po návšteve.':'Lov je aktívny.';
   }
   if(!active())stop();
-  if(!motion.matches&&ambient.checked&&!visit&&!working&&!document.hidden&&document.hasFocus()&&!$('app').hidden&&!typing()&&!document.querySelector('dialog[open]')&&!scenery&&Date.now()>=sceneRest&&eventChance(elapsed,6*60000)){
+  if(!motion.matches&&ambient.checked&&!visit&&!working&&!document.hidden&&document.hasFocus()&&!$('app').hidden&&!typing()&&!document.querySelector('dialog[open]')&&!scenery&&Date.now()>=sceneRest&&eventChance(elapsed,120000)){
    sceneRest=Date.now()+65000;ambientVisit(window.campState||{})
   }
   if(!active())return;
@@ -257,8 +301,10 @@ function initHunt(){
   if(race&&!race.winner&&Date.now()-ms(race.start)<10000){receive(race);return}
   // Independent random draws during active time. No maximum wait, no queued visits.
   const nowMs=Date.now(),cooldown=state?.start&&nowMs-ms(state.start)<61000;
-  if(loaded&&!cooldown&&nowMs>=retry&&eventChance(elapsed,newYearsEve(nowMs)?9*60000:17*60000)){
-   start();return
-  }
+  if(!loaded||nowMs<retry)return;
+  const mean=clock.tick(nowMs,elapsed,state?.start?ms(state.start):0);
+  if(cooldown)return;
+  if(eventChance(elapsed,mean))start();
+  else if(extraVisits()&&eventChance(elapsed,mean))start(true)
  },500)
 }

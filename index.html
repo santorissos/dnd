@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101a1c"><meta name="robots" content="noindex"><title>Dračí Sabotéri</title>
-<link rel="stylesheet" href="tabor.css?v=19">
+<link rel="stylesheet" href="tabor.css?v=20">
 <meta name="apple-mobile-web-app-title" content="Dračí Sabotéri">
 <meta name="application-name" content="Dračí Sabotéri">
 <link rel="manifest" href="tabor.webmanifest?v=5">
@@ -25,14 +25,14 @@
  <button data-tab="chat">Ohnisko <b id="unread"></b></button>
  <button data-tab="ideas">Nápady</button>
  <button data-tab="people">Priatelia</button>
- <button data-tab="manage" hidden id="boss">Správca</button>
+ <button data-tab="manage" hidden id="boss">Strážca ohňa</button>
  </nav>
  <div class="layout"><aside>
  <div class="painting"><div class="scene"><div class="art"><img data-base="camp" src="camp.webp?v=5" alt="Ohnisko medzi stanom a jazerom pod hviezdami" width="960" height="640"><canvas aria-hidden="true" width="960" height="640" data-fire="0.5,0.767,0.238"></canvas></div><button type="button" class="pauseFire" aria-label="Pozastaviť oheň">Ⅱ</button></div><div class="letter"><div id="cups" role="img"></div><small>ODKAZ PRI OHNI</small><p id="notice"></p><div class="motto"><i>Que sera, sera</i> <span aria-hidden="true">✦</span> Čo bude, to bude.</div></div></div>
  <div class="panel roster"><div class="row"><h3>V tábore</h3><span id="count"></span></div><div id="members"></div></div>
  </aside>
  <div class="panel workspace">
- <div id="welcome" hidden>
+ <div id="bullet" hidden></div><div id="welcome" hidden>
  <button type="button" id="hideWelcome" aria-label="Skryť úvod">✕</button>
  <strong>Prisadni si, postavu zatiaľ netreba.</strong>
  <p>V Ohnisku sa dohodneme, čo a ako budeme hrať. Návrhy na hru aj na vylepšenie webu pridaj do záložky <button type="button" class="ideaLink">Nápady</button>.</p>
@@ -60,7 +60,7 @@
  </div>
  <div id="ideaList"><p>Načítavam nápady…</p></div>
  </section>
- <section id="people" hidden><h2>Priatelia</h2><p>Ťukni na podobizeň a otvor kartu hráča. Bodka označuje aktivitu v posledných dvoch minútach.</p><div id="team"></div></section>
+ <section id="people" hidden><h2>Priatelia</h2><p>Ťukni na podobizeň a otvor kartu hráča. Bodka označuje aktivitu v posledných dvoch minútach.</p><div id="team"></div><details id="journal" class="grimoire"><summary>História pokladnice</summary><div class="leaf"><div id="entries"></div><button id="past">Staršie zásahy</button></div></details></section>
  <section id="profile" hidden><h2>Profil hráča</h2>
  <p>Tento profil patrí tebe. Podobizeň a titul ťa predstavujú ostatným v chate. Hernú postavu si zatiaľ vytvárať nemusíš.</p>
  <p>V Ohnisku sa dohadujeme, akú hru chceme. Čo by sa ti zišlo v hre alebo na webe? Napíš to do záložky <button type="button" class="ideaLink">Nápady</button>.</p><div id="account"></div>
@@ -102,18 +102,47 @@
 <button id="install" hidden>Pridať na plochu</button>
 <p>Na iPhone otvor stránku v Safari, ťukni na Zdieľať a vyber Pridať na plochu.</p>
 <p>Na Androide otvor ponuku ⋮ v Chrome a vyber Pridať na plochu alebo Inštalovať aplikáciu.</p></details></div></details></section>
- <section id="manage" hidden><h2>Správa tábora</h2>
- <form id="ticket" class="box"><h3>Nová pozvánka</h3>
+ <section id="manage" hidden>
+<div class="guardHeading"><div><small>SPRÁVA TÁBORA</small><h2>Strážca ohňa</h2></div><button id="refreshGuard" type="button">Obnoviť</button></div>
+<div id="metrics"></div>
+<details class="grimoire"><summary>Družina a prístupy</summary><div id="accounts" class="leaf"></div></details>
+<details class="grimoire" id="invites"><summary>Pozvánky <span id="pending"></span></summary><div class="leaf"><form id="ticket" class="box"><h3>Nová pozvánka</h3>
  <label>Vzor<select id="kind"><option value="martin">Martin · dračia pošta</option><option value="andrej">Andrej · mestská hliadka</option><option value="veronika">Veronika · tajná technika ankety</option><option value="koky">Koky · zápis na výpravu</option><option value="host">Ďalší hosť</option></select></label>
  <label>Meno<input id="person" maxlength="24" required></label>
  <label>Titul<input id="title" maxlength="60" required></label>
  <label>Platnosť<select id="duration"><option value="24">24 hodín</option><option value="48" selected>48 hodín</option><option value="72">72 hodín</option><option value="168">7 dní</option></select></label>
  <button class="gold">Vytvoriť osobný odkaz</button></form>
  <p>Pošli celý odkaz súkromne. Po prijatí alebo odmietnutí sa nedá použiť znova.</p><div id="tickets"></div>
- <form id="announce" class="box"><label>Odkaz pri ohni<textarea id="news" required maxlength="220"></textarea></label><button>Uložiť odkaz</button></form>
- <h3>Hostia a prístupy</h3><div id="accounts"></div>
+ </div></details>
+<details class="grimoire"><summary>Kráľovská pokladnica</summary><div class="leaf">
+<form id="treasure">
+<label>Komu<select id="recipient"></select></label>
+<div class="split"><label>Zásah<select id="direction"><option value="1">Pridať</option><option value="-1">Odobrať</option></select></label>
+<label>Zlatky na osobu<input type="number" id="sum" min="1" max="1000" required step="1" value="10"></label></div>
+<label>Verejný dôvod<input id="reason" maxlength="120" required placeholder="Za záchranu družiny"></label>
+<p>Celá družina uvidí záznam v histórii a oznam v chate. Hromadný dar dostane každý vrátane teba.</p>
+<button class="gold">Skontrolovať a potvrdiť</button></form>
+<button id="goLedger">História zásahov ↗</button>
+</div></details>
+<details class="grimoire"><summary>Ovládanie sveta</summary><div class="leaf">
+<div class="destiny"><small>TAJOMNÝ OSUD</small><p>V priebehu 2 až 15 minút môže pri otvorenom ohni začať prekvapivý spoločný lov. Ako vyvolávač ho iba sleduješ.</p>
+<button id="fate" class="gold">⚄ Nech sa niečo stane</button><p id="fateNote" role="status"></p></div>
+<h3>Privolať návštevníka</h3>
+<label>Koho privoláme?<select id="creature"></select></label>
+<p>Pri spoločnom love vyhráva najrýchlejší hráč okrem teba. Tréning môže skúsiť každý bez zlatiek a úspechov.</p>
+<button id="summon">Spoločný lov</button> <button id="practiceAll">Tréning pre všetkých</button>
+<h3>Atmosféra</h3>
+<div id="spells"><button data-cast="fog">Hmla</button><button data-cast="storm">Búrka</button><button data-cast="dragon">Prelet draka</button><button data-cast="fireworks">Ohňostroj</button><button data-cast="boost">Viac návštev</button></div>
+<p>Hmla a búrka zmenia kulisu. Viac návštev zdvojnásobí šancu na osobné stretnutie ostatným hráčom. Efekty trvajú najviac 10 minút.</p>
+<p id="magicState"></p><button id="restore">Obnoviť prirodzený režim</button>
+</div></details>
+<details class="grimoire"><summary>Odkazy Strážcu ohňa</summary><div class="leaf"><form id="announce" class="box"><label>Odkaz pri ohni<textarea id="news" required maxlength="220"></textarea></label><button>Uložiť odkaz</button></form>
+ 
+<form id="bulletin" class="box"><label>Dočasný oznam<textarea id="flash" maxlength="220" required></textarea></label>
+<label>Platnosť<select id="flashHours"><option value="1">1 hodina</option><option value="6">6 hodín</option><option value="24">24 hodín</option><option value="72">72 hodín</option></select></label>
+<button>Zverejniť v tábore</button> <button id="endFlash" type="button">Ukončiť oznam</button></form></div></details>
+</section>
 
- </section>
  </div></div>
 </main>
 <dialog id="portrait" aria-labelledby="portraitName"><form method="dialog"><button aria-label="Zavrieť kartu hráča">✕</button></form><div id="portraitArt"></div><h2 id="portraitName"></h2><p id="portraitTitle"></p><div id="cardStats"></div></dialog>
@@ -126,4 +155,4 @@
 <div id="dieTypes"></div><p id="rollInfo" role="status">Výsledok uvidí celá družina v chate.</p>
 <button id="rollDie" class="gold">Hodiť D20</button></dialog>
 <dialog id="emojiPicker" aria-labelledby="emojiTitle"><div class="row"><h3 id="emojiTitle"></h3><button type="button" id="emojiClose" aria-label="Zavrieť">✕</button></div><div id="emojiList"></div></dialog>
-<script src="pocasie.js?v=10"></script><script src="ohen.js?v=5"></script><script src="zvuk.js?v=6"></script><script src="spojenie.js?v=8"></script><script src="push-config.js?v=1"></script><script src="push.js?v=1"></script><script src="napady.js?v=2"></script><script src="zivot.js?v=2"></script><script src="navstevy.js?v=2"></script><script src="kronika.js?v=2"></script><script src="lov.js?v=4"></script><script src="kocky.js?v=1"></script><script src="tabor.js?v=17"></script></body></html>
+<script src="pocasie.js?v=11"></script><script src="ohen.js?v=5"></script><script src="zvuk.js?v=6"></script><script src="spojenie.js?v=8"></script><script src="push-config.js?v=1"></script><script src="push.js?v=1"></script><script src="napady.js?v=2"></script><script src="zivot.js?v=2"></script><script src="navstevy.js?v=2"></script><script src="kronika.js?v=3"></script><script src="lov.js?v=5"></script><script src="kocky.js?v=1"></script><script src="strazca.js?v=1"></script><script src="tabor.js?v=18"></script></body></html>

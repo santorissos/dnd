@@ -34,7 +34,7 @@ function updateCard(s){
  const record={gold:s?.gold||0,count:s?.count||0,post:counts(s).post||0,won:honours(s).map(x=>!!x[2])};
  privateRecord=record;
  badgeMenu();
- if(!record.count)return;
+ if(!record.count&&!record.gold&&!me.record)return;
  const old=me.record;
  if(old&&old.count===record.count&&old.gold===record.gold&&old.post===record.post&&String(old.won)===String(record.won))return;
  // Only a summary leaves the owner's purse. Membership is checked by Firestore.
@@ -123,7 +123,7 @@ function jump(target){
  $('welcome').hidden=tab!=='chat'||welcomeHidden;
  if(tab==='chat'){bottom();markRead()}
  if(tab==='ideas')openIdeas();
- if(tab==='manage')renderTickets()
+ switchGuard(tab==='manage')
 }
 function person(m){
  const row=E('div','','person'),info=E('div'),dot=E('i'),p=presence.find(x=>x.id===m.id);
@@ -218,7 +218,8 @@ function renderLog(){
   if(day!==previousDay){
    const line=E('div','','dayBreak');line.dataset.at=at;list.push(line);previousDay=day
   }
-  if(wyrms.includes(m.hunt)){list.push(E("p",victory(m)+" · "+hourFormat.format(at),"arrival huntWin"));continue}
+  if(m.hunt&&Object.hasOwn(guests,m.hunt)){list.push(E("p",victory(m)+" · "+hourFormat.format(at),"arrival huntWin"));continue}
+  if(m.treasury){list.push(E('p','♛  '+m.body+' · '+hourFormat.format(at),'arrival huntWin'));continue}
   if(m.arrival){
    const p=m.arrival;
    const original={Koky:'Koky si prisadol. Prednáška sa ruší, kocky ostávajú.',Veronika:'Veronika si prisadla. Martinovi sa práve uvoľnil večer.',Martin:'Martin si našiel čas. Strážca ohňa zapisuje dátum do kroniky.',Andrej:'Andrej dorazil. Mestská hliadka preberá dohľad nad poriadkom.',Michal:'Michal rozložil oheň. Kto si prisadne?'}[p.name]||p.name+' · nová tvár pri ohni.';
@@ -263,7 +264,7 @@ function loadLog(){
   let l=$('log'),height=l.scrollHeight,top=l.scrollTop,wasNear=near(),last=messages.at(-1)?.id;
   if(!first&&!window.campPush?.active()&&ringEnabled&&document.hidden&&Date.now()-lastRing>3500){
    const known=new Set(messages.map(m=>m.id)),latest=ms(messages.at(-1)?.at??0);
-   if(rows.some(m=>!m.hunt&&m.by!==uid()&&!known.has(m.id)&&ms(m.at)>=latest)){
+   if(rows.some(m=>!m.treasury&&!m.hunt&&m.by!==uid()&&!known.has(m.id)&&ms(m.at)>=latest)){
     lastRing=Date.now();ring()
    }
   }
@@ -346,23 +347,25 @@ function renderTickets(){
   const card=E('div','','box'),active=t.state==='open'&&ms(t.until)>Date.now();
   card.append(E('h3',t.name),E('p',t.title));
   if(active){
-   card.append(E('p','Platí do '+time(t.until)));
+   const left=E('p');left.dataset.expiry=ms(t.until);card.append(left);
+   card.append(btn('Predĺžiť o 24 h',()=>changeInvite(t,true)));
    if(!demo){
     let input=E('input');input.readOnly=true;input.value=makeLink(t);input.onclick=()=>input.select();
     card.append(input,btn('Kopírovať odkaz',async()=>{try{await navigator.clipboard.writeText(input.value);toast('Odkaz skopírovaný.')}catch{input.select();toast('Skopíruj označený odkaz.')}},'gold'))
    }else card.append(E('p','Ukážka • Živý odkaz vznikne až po prihlásení správcu.'));
-   card.append(btn('Zrušiť pozvánku',()=>{if(confirm('Zneplatniť odkaz?'))return put('tickets/'+t.id,{state:'cancelled'},true)}))
+   card.append(btn('Zrušiť pozvánku',()=>{if(confirm('Zneplatniť odkaz?'))return changeInvite(t,false)}))
   }else card.append(E('p',t.state==='open'?'Vypršala':t.state==='cancelled'?'Zrušená':(t.state==='yes'?'Prijatá':'Odmietnutá')+' · '+time(t.at)));
   return card
- });clear('tickets',...cards)
+ });clear('tickets',...cards);countdowns();overview()
 }
 function managePeople(){
  clear('accounts',...party.map(m=>{
-  const box=E('div','','box');box.append(person(m));
+  const box=E('div','','box');box.append(person(m));const seen=E('p');seen.dataset.seen=m.id;box.append(seen);
   box.append(btn('Upraviť titul',async()=>{const title=prompt('Nový titul',m.title)?.trim();if(title)await put('party/'+m.id,{title:title.slice(0,60)},true)}));
   if(m.id!==uid()){
    const revoke=async recover=>{
     if(!confirm((recover?'Zrušiť starý prístup a vydať novú pozvánku pre ':'Odobrať prístup pre ')+m.name+'? Doterajšie správy zostanú v chate.'))return;
+    if(!recover&&prompt('Na potvrdenie odobratia napíš meno '+m.name)!==m.name)return;
     const kind=['martin','andrej','veronika','koky'].find(k=>names[k]===m.name)||'host';
     const data={name:m.name,title:m.title,avatar:m.avatar,kind,until:demo?Date.now()+172800000:F.Timestamp.fromMillis(Date.now()+172800000),state:'open',created:stamp()};
     if(demo){memory.delete('party/'+m.id);memory.delete('presence/'+m.id);if(recover)memory.set('tickets/'+token(),data);notify()}
@@ -382,6 +385,7 @@ function initAdmin(){
  $('ticket').onsubmit=act(async()=>{
   const name=$('person').value.trim(),title=$('title').value.trim(),kind=$('kind').value;
   const pending=tickets.filter(t=>t.state==='open'&&ms(t.until)>Date.now());
+  if(!guardReady)throw Error('Počkaj na načítanie pozvánok.');
   if(!name||!title)throw Error('Vyplň meno aj titul.');
   if([...party,...pending].some(p=>p.name.toLowerCase()===name.toLowerCase()))throw Error('Toto meno už má člen alebo čakajúca pozvánka. Použi existujúci odkaz alebo obnov prístup.');
   if(party.length+pending.length>=5)throw Error('Päť miest je obsadených alebo rezervovaných. Zruš nepotrebnú pozvánku.');
@@ -389,7 +393,7 @@ function initAdmin(){
   await put('tickets/'+token(),{kind,name,title,avatar:kind==='host'?'🐺':kind==='veronika'?'🦊':kind==='koky'?'🦉':kind,state:'open',created:stamp(),until:demo?expires:F.Timestamp.fromMillis(expires)});
   toast('Pozvánka pripravená pod formulárom.')
  });
- watch('tickets',rows=>{tickets=rows;renderTickets()});
+ initGuard();
  $('announce').onsubmit=act(async()=>{if($('news').value.trim())await put('board/main',{text:$('news').value.trim()});toast('Odkaz uložený.')});
 
 }
@@ -416,12 +420,12 @@ function enter(){
  watch('party',rows=>{
   party=rows.sort((a,b)=>ms(a.joined)-ms(b.joined));
   const self=who(uid());if(!self){if(!demo){$('app').hidden=true;location.replace('./index.html#vstup');location.reload()}return}
-  me=self;roster();profile();renderLog();if(admin)managePeople()
+  me=self;roster();profile();renderLog();if(admin&&tab==="manage"){managePeople();overview()}
  });
- watch('board',rows=>{notice=rows.find(x=>x.id==='main')?.text||notice;$('notice').textContent=notice;if(document.activeElement!==$('news'))$('news').value=notice});
+ watch('board',rows=>{worldBoard(rows);notice=rows.find(x=>x.id==='main')?.text||notice;$('notice').textContent=notice;if(document.activeElement!==$('news'))$('news').value=notice});
  watch('presence',rows=>{presence=rows;roster()});pulse();setInterval(()=>pulse(),90000);setInterval(roster,5000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){pulse();markRead()}});
- initLife();initDice();initChat();
+ initLife();initWorld();initDice();initChat();
  window.campPush?.init().catch(()=>{});
  if(location.hash==='#napady'){history.replaceState(null,'',location.pathname+location.search);jump('ideas')}
 }

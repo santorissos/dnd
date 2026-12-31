@@ -35,7 +35,7 @@ function chronicle(s){
 }
 function victory(m){
  return '⚔  '+m.name+' · '+guests[m.hunt][0]+' · +'+guests[m.hunt][1]+' zlatiek. '+
-  ({dragon:'Ostatným zostali šupiny.',storm:'Hrom prišiel neskoro.',gold:'Bard už skladá baladu.'})[m.hunt]
+  (({dragon:'Ostatným zostali šupiny.',storm:'Hrom prišiel neskoro.',gold:'Bard už skladá baladu.'})[m.hunt]||'Lov sa skončil.')
 }
 function fireworks(big){
  const layer=E('canvas','','revel');layer.setAttribute('aria-hidden','true');

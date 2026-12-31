@@ -81,11 +81,12 @@ function paint(){
  const seasonName=choice.season==='auto'?season(d):choice.season;
  const sun=choice.time==='auto'?instant.sun:{day:1,dawn:.53,dusk:.37,night:0}[p];
  const weather=valid(data)?data:null,manual=choice.sky!=='auto';
- const sky=manual?choice.sky:weather?classify(weather.weather_code,weather.cloud_cover):'unknown';
+ const originalSky=manual?choice.sky:weather?classify(weather.weather_code,weather.cloud_cover):'unknown';
+ const sky=window.campSky||originalSky;
  const stormy=['cloud','rain','storm','snow','fog'].includes(sky);
  const dim=stormy?.73:sky==='part'?.91:1;
- const text=manual?'Ukážka · '+skies[sky]:weather?Math.round(weather.temperature_2m)+' °C · '+skies[sky]+(failed?' · '+clock.format(weather.time*1000):''):failed?'Počasie nedostupné':'Načítavam počasie…';
- window.campState={sky,sun,season:seasonName,phase:p,wind:manual?14:weather?.wind_speed_10m??4,amount:manual?1:weather?.precipitation??0};
+ const text=window.campSky?'Kúzlo · '+skies[sky]:manual?'Ukážka · '+skies[sky]:weather?Math.round(weather.temperature_2m)+' °C · '+skies[sky]+(failed?' · '+clock.format(weather.time*1000):''):failed?'Počasie nedostupné':'Načítavam počasie…';
+ window.campState={sky,originalSky,sun,season:seasonName,phase:p,wind:manual?14:weather?.wind_speed_10m??4,amount:manual?1:weather?.precipitation??0};
  for(const e of entries){
   let key=e.base,night=sun<.30,nightArt=night;
   if(e.base==='camp'){
@@ -121,5 +122,5 @@ if(preview){
  const app=document.getElementById('preview')||document.getElementById('demo');
  app?.append(panel)
 }
-setInterval(run,30000);document.addEventListener('visibilitychange',run);run()
+window.addEventListener('camp:sky',paint);setInterval(run,30000);document.addEventListener('visibilitychange',run);run()
 })();

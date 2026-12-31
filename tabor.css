@@ -352,3 +352,26 @@ button.hunt.ghost{filter:drop-shadow(0 0 9px #83ffe2aa)}
 #audioPrefs .soundToggle span{display:inline}
 #portrait .face.tile{display:block;margin:auto}
 @media(max-width:480px){#appearance .leaf{padding:0 6px 8px}#profile .grimoire>summary{padding:14px 10px}}
+
+/* Strážca ohňa */
+.guardHeading{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:12px}
+.guardHeading h2{margin:4px 0}
+#metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:20px}
+#metrics div,.destiny,#bullet{border:1px solid #85623280;padding:12px;border-radius:12px;background:linear-gradient(130deg,#253437,#10202a);font-size:13px;color:#ded6bb}
+#metrics strong{display:block;color:#ffda8b;font:26px Georgia;margin-bottom:4px}
+#manage .box{padding:12px;margin:10px 0}
+#manage input,#manage textarea,#manage select{display:block;width:100%;min-width:0;margin:5px 0 12px}
+#manage button,#journal button{margin:4px 3px 4px 0;white-space:normal;overflow-wrap:anywhere;max-width:100%;min-height:40px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.destiny,#bullet{background:radial-gradient(ellipse at top right,#584257,#251e30 70%);margin:14px 0}
+#bullet{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+#journal article{border-bottom:1px solid #96714666;padding:13px 0;overflow-wrap:anywhere}
+#journal article p{margin:6px 0}
+#entries small{letter-spacing:normal}
+#manage .leaf{padding:0 12px 12px}
+#manage h3{margin:16px 0 8px}
+#manage .leaf>form,#manage .leaf>label{margin-top:8px}
+#manage .leaf p{overflow-wrap:anywhere}
+#magicState,#fateNote{color:#ffd289}
+.visitor.hunt.observer{pointer-events:none}
+@media(max-width:520px){#metrics{grid-template-columns:1fr 1fr}#boss:not([hidden]){flex:1.55}#nav:has(#boss:not([hidden])) button{padding-inline:1px;font-size:clamp(11px,3.55vw,14px)}}
