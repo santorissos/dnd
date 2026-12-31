@@ -58,12 +58,7 @@ const entries=[...document.querySelectorAll('.scene')].map(scene=>{
  const img=scene.querySelector('img'),canvas=scene.querySelector('canvas'),box=document.createElement('div');
  box.className='weatherbadge';const top=document.createElement('strong'),detail=document.createElement('span');
  box.append(top,detail);scene.append(box);
- const credit=document.createElement('div');credit.className='weatherSource';
- function link(label,url){
-  const a=document.createElement('a');a.textContent=label;a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a
- }
- credit.append('Počasie od ',link('Open-Meteo','https://open-meteo.com/'),' · ',link('CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'));
- scene.parentElement.querySelector('.letter,article').append(credit);
+ const source=document.createElement('a');source.className='credit';source.textContent='Počasie · Open-Meteo';source.href='https://open-meteo.com/';source.target='_blank';source.rel='noopener noreferrer';scene.append(source);
  return {scene,img,canvas,top,detail,base:img.dataset.base,shown:'',requested:''}
 });
 const positions={koky:[.5,.9,.27],veronika:[.5,.91,.27],camp:[.5,.767,.238],summer:[.5,.78,.232],autumn:[.5,.778,.233],spring:[.5,.776,.232],winter:[.5,.777,.233],frost:[.5,.78,.236],martin:[.49,.895,.285],andrej:[.5,.922,.28],martinday:[.49,.895,.29],andrejday:[.5,.915,.28]};

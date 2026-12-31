@@ -1,7 +1,7 @@
 <!doctype html><html lang="sk"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#091919">
 <title>Koky, zapisuješ si Dračák? • Dračí Sabotéri</title>
 <meta name="description" content="Voliteľný predmet s nulovým počtom skúšok.">
-<link rel="stylesheet" href="tabor.css?v=13"><style>
+<link rel="stylesheet" href="tabor.css?v=14"><style>
 .card{background:radial-gradient(ellipse at 92% 0%,#214447,transparent 58%),#0c1a21}
 .card h1{color:#fff1ce;font-size:clamp(34px,3.8vw,48px)}
 .card small,#joke{color:#9fe0cf}
@@ -22,7 +22,7 @@
 <button disabled><b>✦</b><span>Zapisujem si predmet.<em>Na prvý seminár prinesiem kocky.</em></span></button>
 <button disabled><b>×</b><span>Tento semester vynechám.<em>Bez udania dôvodu a bez opraváku.</em></span></button>
 </section><p id="status" role="status"></p><footer id="hint"></footer><p id="error" hidden></p><button id="roll">⚄ Vytiahnuť si skúškovú otázku</button><p id="joke" aria-live="polite"></p><p><a style="color:#ffdc90" href="./index.html">K ohňu →</a></p></article></main>
-<script src="pocasie.js?v=9"></script><script src="ohen.js?v=7"></script><script src="zvuk.js?v=7"></script><script src="spojenie.js?v=8"></script><script>const kind="koky";
+<script src="pocasie.js?v=10"></script><script src="ohen.js?v=7"></script><script src="zvuk.js?v=7"></script><script src="spojenie.js?v=8"></script><script>const kind="koky";
 const jokes=[
 'Martin má päť povinností. Veronika založí anketu. Kam zmizli všetky povinnosti? Uveď postup.',
 'Andrej sa zdul. Je to stav, kúzlo alebo pasívna schopnosť? Obháj svoje tvrdenie.',
@@ -32,4 +32,4 @@ const jokes=[
 ];
 let j=Math.floor(Math.random()*jokes.length);
 $('roll').onclick=()=>{$('joke').textContent=jokes[j++%jokes.length];$('joke').scrollIntoView({block:'nearest'})};
-const replies=['Koky, zápis prebehol úspešne. Vitaj pri ohni!','Odpoveď sme prijali. Možno nabudúce.'];</script><script src="vstup.js?v=7"></script></body></html>
+const replies=['Koky, zápis prebehol úspešne. Vitaj pri ohni!','Odpoveď sme prijali. Možno nabudúce.'];</script><script src="vstup.js?v=8"></script></body></html>

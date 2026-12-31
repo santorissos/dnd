@@ -46,10 +46,12 @@ function preview(){
  memory.set('ideas/two',{category:'web',by:'t',name:'Martin',at:now-86400000,status:'planned',votes:{a:true,m:true},body:'Hodila by sa anketa na výber termínu. Tentoraz aj zahlasujem.'});
  me={id:'m',...memory.get('party/m')}
 }
+let welcomeHidden=false;
 function jump(target){
  if(target==='manage'&&!admin)target='chat';
  $('error').hidden=true;tab=target;document.querySelectorAll('.workspace section').forEach(el=>el.hidden=el.id!==tab);
  document.querySelectorAll('[data-tab]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.tab===tab)));
+ $('welcome').hidden=tab!=='chat'||welcomeHidden;
  if(tab==='chat'){bottom();markRead()}
  if(tab==='ideas')openIdeas();
  if(tab==='manage')renderTickets()
@@ -73,7 +75,7 @@ function portraitButton(p){
 function roster(){
  clear('members',...party.map(person));clear('team',...party.map(person));
  $('count').textContent=party.length+' / 5';
- clear('self',face(me.avatar),E('span',me.name));$('self').setAttribute('aria-label','Môj profil – '+me.name);
+ clear('self',face(me.avatar),E('span',me.name));$('self').setAttribute('aria-label','Profil hráča – '+me.name);
  clear('account',person(me));clear('mentions',...party.filter(x=>x.id!==uid()).map(p=>btn('@'+p.name,()=>{let m=$('msg');m.setRangeText('@'+p.name+' ',m.selectionStart,m.selectionEnd,'end');m.focus()})));
  const typing=presence.filter(p=>p.id!==uid()&&who(p.id)&&p.typing&&Date.now()-ms(p.seen)<7500).map(p=>nameOf(p.id));
  $('typing').textContent=typing.length?typing.join(', ')+(typing.length>1?' píšu…':' píše…'):'';
@@ -293,6 +295,15 @@ function enter(){
  $('gate').hidden=true;$('app').hidden=false;
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>jump(b.dataset.tab));
  $('self').onclick=()=>jump('profile');
+ const welcomeKey='saboteri-welcome-1-'+uid();
+ if(!demo)try{welcomeHidden=localStorage.getItem(welcomeKey)==='hidden'}catch{}
+ $('hideWelcome').onclick=()=>{
+  welcomeHidden=true;$('welcome').hidden=true;
+  if(!demo)try{localStorage.setItem(welcomeKey,'hidden')}catch{}
+ };
+ document.querySelectorAll('.ideaLink').forEach(button=>button.onclick=()=>{
+  jump('ideas');$('ideas').scrollIntoView({block:'start'})
+ });
  if(!demo)try{seen=Number(localStorage.getItem('drak-'+uid()))||0}catch{}
  // Leave the room when this browser changes Firebase accounts in another tab.
  if(!demo)A.onAuthStateChanged(auth,next=>{if(next?.uid!==uid()){ $('app').hidden=true;location.reload() }})

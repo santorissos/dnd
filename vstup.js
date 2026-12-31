@@ -43,7 +43,7 @@ async function invite(){
   if(kind==='host')document.querySelector('h1').textContent=t.name+', pridáš sa?';
   say('Pozvánka platí do '+new Date(ms(t.until)).toLocaleString('sk-SK'));
  }else{$('demo').hidden=false;say('Vyskúšaj si odpovede.')}
- $('hint').textContent='Pozvanie platí len do spoločného chatu. O hre sa dohodneme pri ohni.';
+ $('hint').textContent='Pridáš sa do chatu našej partie. Hra sa ešte nezačala a postavu zatiaľ nepotrebuješ. Pri ohni sa dohodneme, čo a ako budeme hrať.';
  buttons.forEach((b,i)=>{
   b.disabled=false;
   b.onclick=async()=>{

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101a1c"><meta name="robots" content="noindex"><title>Dračí Sabotéri</title>
-<link rel="stylesheet" href="tabor.css?v=13">
+<link rel="stylesheet" href="tabor.css?v=14">
 <meta name="apple-mobile-web-app-title" content="Dračí Sabotéri">
 <meta name="application-name" content="Dračí Sabotéri">
 <link rel="manifest" href="tabor.webmanifest?v=5">
@@ -11,7 +11,7 @@
 <div id="toast" role="status" hidden></div>
 <main id="gate">
  <div class="scene"><div class="art"><img data-base="camp" src="camp.webp?v=5" alt="Ohnisko medzi stanom a jazerom pod hviezdami" width="960" height="640"><canvas aria-hidden="true" width="960" height="640" data-fire="0.5,0.767,0.238"></canvas></div><button type="button" class="pauseFire" aria-label="Pozastaviť oheň">Ⅱ</button></div><article><small>✦ &nbsp; POZVANIE K OHŇU &nbsp; ✦</small>
- <h1>Dračí Sabotéri</h1>
+ <h1>Dračí Sabotéri</h1><div class="motto"><i>Que sera, sera</i> <span aria-hidden="true">✦</span> Čo bude, to bude.</div><p>Tu sa stretáva naša partia. Zatiaľ sa len dohadujeme, čo a ako budeme hrať. Postavu si ešte vymýšľať nemusíš.</p>
  <p id="entry">Strážca ohňa kontroluje zoznam hostí…</p>
  <button id="login" class="gold" disabled>Prihlásiť sa cez Google</button>
  <button hidden id="switch">Odhlásiť účet</button>
@@ -27,10 +27,15 @@
  <button data-tab="manage" hidden id="boss">Správca</button>
  </nav>
  <div class="layout"><aside>
- <div class="painting"><div class="scene"><div class="art"><img data-base="camp" src="camp.webp?v=5" alt="Ohnisko medzi stanom a jazerom pod hviezdami" width="960" height="640"><canvas aria-hidden="true" width="960" height="640" data-fire="0.5,0.767,0.238"></canvas></div><button type="button" class="pauseFire" aria-label="Pozastaviť oheň">Ⅱ</button></div><div class="letter"><small>ODKAZ PRI OHNI</small><p id="notice"></p></div></div>
+ <div class="painting"><div class="scene"><div class="art"><img data-base="camp" src="camp.webp?v=5" alt="Ohnisko medzi stanom a jazerom pod hviezdami" width="960" height="640"><canvas aria-hidden="true" width="960" height="640" data-fire="0.5,0.767,0.238"></canvas></div><button type="button" class="pauseFire" aria-label="Pozastaviť oheň">Ⅱ</button></div><div class="letter"><small>ODKAZ PRI OHNI</small><p id="notice"></p><div class="motto"><i>Que sera, sera</i> <span aria-hidden="true">✦</span> Čo bude, to bude.</div></div></div>
  <div class="panel roster"><div class="row"><h3>V tábore</h3><span id="count"></span></div><div id="members"></div></div>
  </aside>
  <div class="panel workspace">
+ <div id="welcome" hidden>
+ <button type="button" id="hideWelcome" aria-label="Skryť úvod">✕</button>
+ <strong>Prisadni si, postavu zatiaľ netreba.</strong>
+ <p>V Ohnisku sa dohodneme, čo a ako budeme hrať. Návrhy na hru aj na vylepšenie webu pridaj do záložky <button type="button" class="ideaLink">Nápady</button>.</p>
+ </div>
  <section id="chat">
  <div class="row heading"><h2>Rozhovor pri ohni</h2><button id="bell" aria-pressed="false" aria-label="Zvuk nových správ na pozadí" title="Zvuk nových správ na pozadí"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0v4l2 4H3l2-4Z M10 21q2 2 4 0"/><path class="mute" d="M2 2L22 22"/></svg></button><button class="plain" id="older">Staršie správy ↑</button></div>
  <div id="pins"></div><div id="log" tabindex="0" aria-label="História správ"></div>
@@ -41,7 +46,7 @@
  <div id="mentions"></div></form></section>
  <section id="ideas" hidden>
  <small>✦ DRAČÍ SABOTÉRI</small><h2>Nápady družiny</h2>
- <p>Čo by si chcel vylepšiť? Návrhy vidí len naša partia.</p>
+ <p>Ako by sme mohli hrať? Čo ti na webe chýba? Vyber Hru alebo Web a pridaj návrh. Uvidí ho len naša partia.</p>
  <form id="ideaForm">
  <label for="ideaBody">Tvoj návrh</label>
  <textarea id="ideaBody" rows="3" maxlength="1000" required placeholder="Bolo by fajn, keby…"></textarea>
@@ -55,7 +60,9 @@
  <div id="ideaList"><p>Načítavam nápady…</p></div>
  </section>
  <section id="people" hidden><h2>Priatelia</h2><p>Bodka označuje aktivitu v posledných dvoch minútach.</p><div id="team"></div></section>
- <section id="profile" hidden><h2>Môj profil</h2><div id="account"></div>
+ <section id="profile" hidden><h2>Profil hráča</h2>
+ <p>Tento profil patrí tebe. Podobizeň a titul ťa predstavujú ostatným v chate. Hernú postavu si zatiaľ vytvárať nemusíš.</p>
+ <p>V Ohnisku sa dohadujeme, akú hru chceme. Čo by sa ti zišlo v hre alebo na webe? Napíš to do záložky <button type="button" class="ideaLink">Nápady</button>.</p><div id="account"></div>
 <div class="box" id="pushPanel" hidden>
 <h3>Upozornenia v telefóne</h3>
 <p>Drak ťa upozorní na nové správy aj pri zatvorenom webe. Meno a text zostanú v chate.</p>
@@ -87,4 +94,4 @@
 </main>
 <dialog id="portrait" aria-labelledby="portraitName"><form method="dialog"><button aria-label="Zavrieť portrét">✕</button></form><div id="portraitArt"></div><h2 id="portraitName"></h2><p id="portraitTitle"></p></dialog>
 <dialog id="emojiPicker" aria-labelledby="emojiTitle"><div class="row"><h3 id="emojiTitle"></h3><button type="button" id="emojiClose" aria-label="Zavrieť">✕</button></div><div id="emojiList"></div></dialog>
-<script src="pocasie.js?v=9"></script><script src="ohen.js?v=5"></script><script src="zvuk.js?v=5"></script><script src="spojenie.js?v=8"></script><script src="push-config.js?v=1"></script><script src="push.js?v=1"></script><script src="napady.js?v=2"></script><script src="tabor.js?v=13"></script></body></html>
+<script src="pocasie.js?v=10"></script><script src="ohen.js?v=5"></script><script src="zvuk.js?v=5"></script><script src="spojenie.js?v=8"></script><script src="push-config.js?v=1"></script><script src="push.js?v=1"></script><script src="napady.js?v=2"></script><script src="tabor.js?v=14"></script></body></html>
