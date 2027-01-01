@@ -32,7 +32,7 @@ function named(p,name){
 let privateRecord;
 function updateCard(s){
  const record={gold:s?.gold||0,count:s?.count||0,post:counts(s).post||0,won:honours(s).map(x=>!!x[2])};
- privateRecord=record;
+ privateRecord=record;checkMedals();
  badgeMenu();
  if(!record.count&&!record.gold&&!me.record)return;
  const old=me.record;
@@ -123,8 +123,8 @@ function jump(target){
  $('welcome').hidden=tab!=='chat'||welcomeHidden;
  if(tab==='chat'){bottom();markRead()}
  window.paintPlanner?.();
- if(tab==='ideas')openIdeas();
- switchGuard(tab==='manage')
+ if(tab==='ideas'){openIdeas();renderIdeas()}
+ checkMedals();switchGuard(tab==='manage')
 }
 function person(m){
  const row=E('div','','person'),info=E('div'),dot=E('i'),p=presence.find(x=>x.id===m.id);
@@ -372,6 +372,7 @@ function managePeople(){
     const data={name:m.name,title:m.title,avatar:m.avatar,kind,until:demo?Date.now()+172800000:F.Timestamp.fromMillis(Date.now()+172800000),state:'open',created:stamp()};
     if(demo){memory.delete('party/'+m.id);memory.delete('presence/'+m.id);if(recover)memory.set('tickets/'+token(),data);notify()}
     else{const batch=F.writeBatch(db);batch.delete(ref('party/'+m.id));batch.delete(ref('presence/'+m.id));if(recover)batch.set(ref('tickets/'+token()),data);await batch.commit()}
+    window.campPush?.sync(true);
     toast(recover?'Nový odkaz nájdeš medzi pozvánkami.':'Prístup odobratý.')
    };
    box.append(btn('Obnoviť prístup',()=>revoke(true)),btn('Odobrať',()=>revoke(false)))
@@ -396,14 +397,35 @@ function initAdmin(){
   toast('Pozvánka pripravená pod formulárom.')
  });
  initGuard();
- $('announce').onsubmit=act(async()=>{if($('news').value.trim())await put('board/main',{text:$('news').value.trim()});toast('Odkaz uložený.')});
+ $('askGroup').onclick=()=>{
+  const text=$('news');
+  if(text.value.trim()&&text.value!==notice&&!confirm('Nahradiť rozpísaný odkaz?'))return;
+  text.value='Pri ohni sme sa už zišli. Chceme si spolu zahrať? Ak áno, akou formou, ako často a čo od hry každý očakáva? Napíšte do chatu, keď budete mať chuť.';
+  text.dataset.draft='1';text.focus();toast('Otázka je pripravená. Zverejníš ju tlačidlom Uložiť odkaz.')
+ };
+ $('news').oninput=()=>{$('news').dataset.draft='1'};
+ $('announce').onsubmit=act(async()=>{if($('news').value.trim())await put('board/main',{text:$('news').value.trim()});delete $('news').dataset.draft;toast('Odkaz uložený.')});
 
+}
+function counter(id,n){
+ const el=$(id);el.hidden=!n;el.textContent=n>99?'99+':String(n||'')
+}
+function checkMedals(){
+ if(!privateRecord)return;
+ const key='medals-seen-'+uid(),earned=privateRecord.won.map((ok,i)=>ok?i:-1).filter(i=>i>=0);
+ let seen=[];
+ try{seen=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
+ const open=tab==='profile'&&$('medalHeading').parentElement.open;
+ const fresh=!open&&earned.some(i=>!seen.includes(i));
+ if(open)try{localStorage.setItem(key,JSON.stringify(earned))}catch{}
+ for(const id of ['self','medalHeading'])$(id).classList.toggle('hasMedals',fresh)
 }
 function enter(){
  $('gate').hidden=true;$('app').hidden=false;
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>jump(b.dataset.tab));
  const greetings=['Prisadni si, postavu zatiaľ netreba.','Kocky oddychujú. Čo podnikneme?','Oheň horí, miesto pre teba je voľné.','Hrnček je tvoj. Čo máš nové?','Ak stretneš posla, opýtaj sa ho na Martina.'];
  document.querySelector('#welcome strong').textContent=greetings[Math.floor(Math.random()*greetings.length)];
+ $('medalHeading').parentElement.ontoggle=checkMedals;
  $('self').onclick=()=>{jump('profile');$('profile').scrollIntoView({block:'start'})};
  const welcomeKey='saboteri-welcome-1-'+uid();
  if(!demo)try{welcomeHidden=localStorage.getItem(welcomeKey)==='hidden'}catch{}
@@ -424,12 +446,16 @@ function enter(){
   const self=who(uid());if(!self){if(!demo){$('app').hidden=true;location.replace('./index.html#vstup');location.reload()}return}
   me=self;roster();profile();renderLog();window.paintPlanner?.();window.checkCircle?.();if(admin&&tab==="manage"){managePeople();overview()}
  });
- watch('board',rows=>{worldBoard(rows);notice=rows.find(x=>x.id==='main')?.text||notice;$('notice').textContent=notice;if(document.activeElement!==$('news'))$('news').value=notice});
+ watch('board',rows=>{worldBoard(rows);notice=rows.find(x=>x.id==='main')?.text||notice;$('notice').textContent=notice;if(document.activeElement!==$('news')&&!$('news').dataset.draft)$('news').value=notice});
  watch('presence',rows=>{presence=rows;roster();window.checkCircle?.()});pulse();setInterval(()=>pulse(),90000);setInterval(roster,5000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){pulse();markRead()}});
  initLife();initRewards();initPlanner();initWorld();initDice();initChat();
+ openIdeas();
  window.campPush?.init().catch(()=>{});
- if(location.hash==='#napady'){history.replaceState(null,'',location.pathname+location.search);jump('ideas')}
+ window.campPush?.sync();
+ window.addEventListener('online',()=>window.campPush?.sync(true));
+ if(location.hash==='#planovac'){history.replaceState(null,'',location.pathname+location.search);jump('planner');document.querySelector('.workspace').scrollIntoView()}
+ if(location.hash==='#napady'){history.replaceState(null,'',location.pathname+location.search);jump('ideas');document.querySelector('.workspace').scrollIntoView()}
 }
 async function boot(){
  window.onhashchange=()=>location.reload();

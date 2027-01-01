@@ -6,7 +6,9 @@ window.campPush=(()=>{
  const storage='saboteri-push-v1';
  let enabled=false,ready=false;
  const note=text=>{$('pushInfo').textContent=text};
- const prefs=()=>({quiet:$('pushQuiet').checked,ideas:$('pushIdeas').checked});
+ const options=['chat','ideas','comments','status','plans','changes','nudges','day','hour','quiet'];
+ const control=k=>$('push'+k[0].toUpperCase()+k.slice(1));
+ const prefs=()=>Object.fromEntries(options.map(k=>[k,control(k).checked]));
  const readPrefs=()=>{try{return JSON.parse(localStorage.getItem(storage))}catch{return null}};
  function show(on){
   enabled=on;
@@ -41,7 +43,7 @@ window.campPush=(()=>{
   if(sub&&String(new Uint8Array(sub.options.applicationServerKey))!==String(bytes)){await sub.unsubscribe();sub=null}
   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes});
   await api('save',{sub:sub.toJSON(),key,...prefs()});
-  localStorage.setItem(storage,JSON.stringify({uid:uid(),...prefs()}));show(true)
+  localStorage.setItem(storage,JSON.stringify({uid:uid(),v2:true,...prefs()}));show(true)
  }
  async function disable(){
   if(!supported())return;
@@ -63,10 +65,11 @@ window.campPush=(()=>{
   if(ready||!supported())return;
   ready=true;
   navigator.serviceWorker.addEventListener('message',e=>{
-   if(e.data?.type==='camp-open'&&['ideas','chat'].includes(e.data.target)&&!$('app').hidden){jump(e.data.target);document.querySelector('.workspace')?.scrollIntoView()}
+   if(e.data?.type==='camp-open'&&['ideas','chat','planner'].includes(e.data.target)&&!$('app').hidden){jump(e.data.target);document.querySelector('.workspace')?.scrollIntoView()}
   });
   if(!/Android/i.test(navigator.userAgent)&&!navigator.userAgentData?.mobile)return;
   $('pushPanel').hidden=false;
+  control('comments').checked=control('ideas').checked=admin;
   $('pushToggle').onclick=action(async()=>{
    if(enabled)return disable();
    if(await Notification.requestPermission()!=='granted')throw Error('permission');
@@ -81,13 +84,28 @@ window.campPush=(()=>{
   show(false);
   if(saved&&saved.uid!==uid()){await disable();return}
   if(saved&&Notification.permission==='granted'){
-   $('pushQuiet').checked=saved.quiet;$('pushIdeas').checked=saved.ideas;
+   for(const k of options)if(typeof saved[k]==='boolean'&&!(admin&&k==='ideas'&&!saved.v2))control(k).checked=saved[k];
    if(await existing()){show(true);await action(save)()}
   }
  }
- function publish(kind,id){
-  if(!configured||demo)return;
-  api('event',{kind,id}).catch(()=>toast('Príspevok je uložený. Odoslanie upozornení sa nepodarilo potvrdiť.'))
+ async function sync(force=false){
+  if(!configured||demo||!navigator.onLine)return;
+  const key='camp-sync-'+uid();
+  try{
+   if(!force&&Date.now()-Number(localStorage.getItem(key))<3600000)return;
+   await api('sync');localStorage.setItem(key,String(Date.now()))
+  }catch{if(force)toast('Synchronizácia pripomienok sa nepodarila. Obnov stránku.')}
  }
- return {init,publish,disable,active:()=>enabled}
+ async function publish(kind,id){
+  if(demo)return;
+  if(!configured){toast('Upozornenia ešte nie sú nastavené.');return}
+  try{
+   const result=await api('event',{kind,id});
+   if(kind==='nudge')toast(result.sent?'Pripomienka odoslaná.':'Žiadny ďalší telefón s aktívnymi upozorneniami nebol dostupný.')
+  }catch{
+   if(['confirmed','reopened','cancelled'].includes(kind))sync(true);
+   toast('Zmena je uložená. Odoslanie upozornení sa nepodarilo potvrdiť.')
+  }
+ }
+ return {init,publish,sync,disable,active:()=>enabled}
 })();

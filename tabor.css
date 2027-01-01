@@ -449,3 +449,21 @@ button.hunt.ghost{filter:drop-shadow(0 0 9px #83ffe2aa)}
  #planner .planSlot{grid-template-columns:minmax(0,1fr) 40px}
  #planner .planSlot input[type=date]{grid-column:1/-1}
 }
+
+/* Neprečítané novinky a diskusia */
+#nav button,#self,#medalHeading{position:relative}
+.counter,.hasMedals::after{border-radius:20px;background:#ae3939;color:white;box-shadow:0 0 0 2px #12222c}
+.counter{display:inline-grid;place-items:center;min-width:19px;height:19px;font:700 12px/1 system-ui;margin-left:5px;padding:0 4px;vertical-align:middle}
+.hasMedals::after{content:'';position:absolute;right:2px;top:3px;width:10px;height:10px}
+#medalHeading.hasMedals::after{top:9px;right:7px}
+.discussion{margin-top:12px;border-top:1px solid #aa95604a}
+.discussion summary{cursor:pointer;color:#f5cf8c;font-weight:600;padding:11px 0 2px}
+.ideaNote{padding:10px;margin:9px 0;background:#0a1921;border-left:2px solid #a48a59;overflow-wrap:anywhere}
+.ideaNote time{font-size:12px;color:#a8c1be}
+.ideaNote p{white-space:pre-wrap;margin:5px 0}
+.discussion form{margin-top:10px}.discussion textarea{margin-bottom:7px}
+#pushPanel fieldset{margin:12px 0;padding:4px 10px;min-width:0;border:1px solid #435659;border-radius:12px}
+#pushPanel legend,.nudge{color:#ffdc91}
+#pushPanel label{display:flex;align-items:flex-start;gap:7px}
+#updates h3{margin:16px 0 3px;color:#ffda8b;font-size:17px}
+@media(max-width:600px){#nav .counter{position:absolute;right:0;top:-5px;height:17px;min-width:17px;font-size:11px}}

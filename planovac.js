@@ -76,7 +76,8 @@ function initPlanner(){
    if(new Set(times).size!==times.length)throw Error('Rovnaký termín je v návrhu dvakrát.');
    const dates=times.map(t=>demo?t:F.Timestamp.fromMillis(t));
    const data={title,place,minutes,dates,last:dates.at(-1),by:uid(),chosen:-1,votes:{},created:stamp()};
-   await put('meetings/'+token(),data);
+   const id=token();
+   await put('meetings/'+id,data);window.campPush?.publish('proposal',id);
    month=monthOf(dateOf(times[0]));mode='month';selected='';form.reset();slots.replaceChildren();toggle(false);subscribe();render();
    toast('Návrh je v plánovači. Označ aj svoje termíny.')
   }catch(err){
@@ -88,7 +89,7 @@ function initPlanner(){
   const path='meetings/'+row.id;
   function update(old){
    if(!old||old.chosen!==row.chosen)throw Error('Návrh sa medzičasom zmenil.');
-   if(!vote)return {chosen:index};
+   if(!vote)return {chosen:index,changedAt:stamp(),changedBy:uid()};
    const v=[...(old.votes[uid()]||old.dates.map(()=>''))];
    v[index]=v[index]===vote?'':vote;
    return {votes:{...old.votes,[uid()]:v}}
@@ -98,7 +99,18 @@ function initPlanner(){
    const r=ref(path),patch=update((await tx.get(r)).data());
    if(vote)tx.update(r,new F.FieldPath('votes',uid()),patch.votes[uid()]);
    else tx.update(r,patch)
-  })
+  });
+  if(!vote)window.campPush?.publish(index===-1?'reopened':'confirmed',row.id)
+ }
+ function unanswered(r,id){
+  return !r.dates.some((d,i)=>ms(d)>Date.now()&&r.votes[id]?.[i])
+ }
+ async function remind(row){
+  const remaining=party.filter(p=>p.id!==uid()&&unanswered(row,p.id));
+  if(!remaining.length||!confirm('Pripomenúť hlasovanie hráčom bez odpovede? '+remaining.map(p=>p.name).join(', ')+' · Najviac raz za 24 hodín.'))return;
+  await put('meetings/'+row.id,{nudgeAt:stamp(),nudgeBy:uid()},true);
+  if(demo)toast('Ukážka · pripomienka zaznamenaná bez odoslania.');
+  else await window.campPush?.publish('nudge',row.id)
  }
  function download(row){
   const safe=s=>s.replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/[,;]/g,'\\$&');
@@ -181,15 +193,29 @@ function initPlanner(){
   });
   if(own){
    const actions=E('div','','planActions');
+   if(!fixed&&ms(r.last)>now){
+    const missing=party.filter(p=>p.id!==uid()&&unanswered(r,p.id));
+    if(missing.length){
+     const until=r.nudgeAt?ms(r.nudgeAt)+86400000:0;
+     const n=btn(until>now?'Pripomenúť znova od '+clock(until):'Pripomenúť nehlasujúcim ('+missing.length+')',()=>remind(r),'nudge');
+     n.disabled=until>now;actions.append(n)
+    }
+   }
    if(fixed&&!done)actions.append(btn('Znovu hlasovať',()=>{if(confirm('Vrátiť návrh do hlasovania? Uložené kópie v osobných kalendároch sa nezmenia.'))return change(r,-1)},'plain'));
    actions.append(btn(done?'Odstrániť z histórie':'Zrušiť stretnutie',async()=>{
-    if(confirm('Odstrániť „'+r.title+'“ aj s hlasmi? Stiahnuté kópie sa nezmenia.'))await remove('meetings/'+r.id)
+    if(!confirm('Odstrániť „'+r.title+'“ aj s hlasmi? Stiahnuté kópie sa nezmenia.'))return;
+    if(demo||done)return remove('meetings/'+r.id);
+    const batch=F.writeBatch(db);
+    batch.set(ref('cancelled/'+r.id),{at:stamp(),by:uid()});
+    batch.delete(ref('meetings/'+r.id));await batch.commit();
+    window.campPush?.publish('cancelled',r.id)
    },'plain cancelMeet'));box.append(actions)
   }
   return box
  }
  function render(){
   const now=Date.now(),next=rows.filter(confirmed).filter(r=>ms(r.dates[r.chosen])+r.minutes*60000>now).sort((a,b)=>ms(a.dates[a.chosen])-ms(b.dates[b.chosen]))[0];
+  counter('needPlans',rows.filter(r=>!confirmed(r)&&ms(r.last)>now&&unanswered(r,uid())).length);
   const hint=$('nextMeeting');
   hint.hidden=tab!=='chat'||!next;
   if(next){
@@ -216,5 +242,5 @@ function initPlanner(){
   }else clear('schedule',...list.map(card))
  }
  window.paintPlanner=render;subscribe();
- setInterval(()=>{if(!document.hidden&&['planner','chat'].includes(tab))render()},60000)
+ setInterval(()=>{if(!document.hidden)render()},60000)
 }

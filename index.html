@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101a1c"><meta name="robots" content="noindex"><title>Dračí Sabotéri</title>
-<link rel="stylesheet" href="tabor.css?v=22">
+<link rel="stylesheet" href="tabor.css?v=23">
 <meta name="apple-mobile-web-app-title" content="Dračí Sabotéri">
 <meta name="application-name" content="Dračí Sabotéri">
 <link rel="manifest" href="tabor.webmanifest?v=5">
@@ -24,8 +24,8 @@
  <header><div class="brand"><img src="drak-d20-192.png" width="64" height="64" alt=""><div><small>NOČNÝ TÁBOR</small><h1>Dračí Sabotéri</h1></div></div><div class="purseGroup"><button id="purse" title="Môj mešec"><span class="coin" aria-hidden="true">✦</span><span id="coinBalance">–</span></button><button id="self"></button></div></header>
  <nav id="nav">
  <button data-tab="chat">Ohnisko <b id="unread"></b></button>
- <button data-tab="planner">Plánovač</button>
- <button data-tab="ideas">Nápady</button>
+ <button data-tab="planner">Plánovač<b class="counter" id="needPlans" hidden></b></button>
+ <button data-tab="ideas">Nápady<b class="counter" id="needIdeas" hidden></b></button>
  <button data-tab="people">Priatelia</button>
  <button data-tab="manage" hidden id="boss">Strážca ohňa</button>
  </nav>
@@ -37,7 +37,7 @@
  <button id="nextMeeting" hidden></button><div id="bullet" hidden></div><div id="welcome" hidden>
  <button type="button" id="hideWelcome" aria-label="Skryť úvod">✕</button>
  <strong>Prisadni si, postavu zatiaľ netreba.</strong>
- <p>V Ohnisku sa dohodneme, čo a ako budeme hrať. Návrhy na hru aj na vylepšenie webu pridaj do záložky <button type="button" class="ideaLink">Nápady</button>.</p>
+ <p>Chceme hrať? Ak áno, ako a ako často? Napíš, čo od hry čakáš, do záložky <button type="button" class="ideaLink">Nápady<b class="counter" id="needIdeas" hidden></b></button>.</p>
  </div>
  <section id="chat">
  <div class="row heading"><h2>Rozhovor pri ohni</h2><button id="bell" aria-pressed="false" aria-label="Zvuk nových správ na pozadí" title="Zvuk nových správ na pozadí"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0v4l2 4H3l2-4Z M10 21q2 2 4 0"/><path class="mute" d="M2 2L22 22"/></svg></button><button class="plain" id="older">Staršie správy ↑</button></div>
@@ -85,8 +85,7 @@
  </section>
  <section id="people" hidden><h2>Priatelia</h2><p>Ťukni na podobizeň a otvor kartu hráča. Bodka označuje aktivitu v posledných dvoch minútach.</p><div id="team"></div><details id="journal" class="grimoire"><summary>História pokladnice</summary><div class="leaf"><div id="entries"></div><button id="past">Staršie zásahy</button></div></details></section>
  <section id="profile" hidden><h2>Profil hráča</h2>
- <p>Tento profil patrí tebe. Podobizeň a titul ťa predstavujú ostatným v chate. Hernú postavu si zatiaľ vytvárať nemusíš.</p>
- <p>V Ohnisku sa dohadujeme, akú hru chceme. Čo by sa ti zišlo v hre alebo na webe? Napíš to do záložky <button type="button" class="ideaLink">Nápady</button>.</p><div id="account"></div>
+ <p>Tu si nastavíš svoju podobizeň pri ohni. Hernú postavu zatiaľ nepotrebuješ.</p><div id="account"></div>
 <details class="grimoire" id="loyalty"><summary>Vernosť ohňu <span id="currentRun"></span></summary>
 <div class="leaf"><div id="rewardTrack"></div><p id="runRecord"></p><p id="rewardInfo" role="status">Kontrolujem dnešnú odmenu…</p>
 <p>Každý siedmy deň otvoríš truhlicu so 7 až 10 zlatkami. Po vynechaní dňa začneš od jednotky. Rekord aj získané odznaky ti zostanú.</p>
@@ -105,16 +104,26 @@
 <p class="clue">Les je iný za svitania, iný za búrky. A keď sa pri ohni zídeme všetci piati, možno zahliadneme niečo vzácne.</p>
 </div></details>
 <details class="grimoire"><summary>Kronika lovcov <span id="species"></span></summary><div id="atlas"></div><p id="oldCatches" hidden>Staršie úlovky sú v celkovom počte. Zo starej kroniky sa zachoval iba posledný druh.</p></details>
-<details class="grimoire"><summary>Tajné úspechy <span id="medals"></span></summary><div class="leaf"><label for="badgeChoice">Odznak pri mene</label><select id="badgeChoice"><option value="">Bez odznaku</option></select><p id="badgeHint">Po prvom úspechu si môžeš vybrať jeho znak.</p></div><div id="honours"></div></details>
+<details class="grimoire"><summary id="medalHeading">Tajné úspechy <span id="medals"></span></summary><div class="leaf"><label for="badgeChoice">Odznak pri mene</label><select id="badgeChoice"><option value="">Bez odznaku</option></select><p id="badgeHint">Po prvom úspechu si môžeš vybrať jeho znak.</p></div><div id="honours"></div></details>
 <details class="grimoire" id="prefs"><summary>Nastavenia</summary><div class="leaf">
 <label><input id="eventsOn" type="checkbox" checked> Lov návštevníkov a drakov</label>
 <label><input id="ambientOn" type="checkbox" checked> Atmosféra lesa a ohňostroje</label>
 <label><input id="bellCheck" type="checkbox"> Zvonček správ na pozadí</label>
 <div id="audioPrefs"></div><div class="box" id="pushPanel" hidden>
 <h3>Upozornenia v telefóne</h3>
-<p>Drak ťa upozorní na nové správy aj pri zatvorenom webe. Meno a text zostanú v chate.</p>
-<label><input type="checkbox" id="pushIdeas"> Aj nové nápady</label>
-<label><input type="checkbox" id="pushQuiet"> Nočný pokoj od 22.00 do 8.00 (slovenský čas)</label>
+<p>Na Androide aj pri zatvorenom webe. Bez mien, textu správ a miesta stretnutia.</p>
+<fieldset><legend>Ohnisko a nápady</legend>
+<label><input type="checkbox" id="pushChat" checked> Nové správy v chate</label>
+<label><input type="checkbox" id="pushIdeas"> Nové nápady</label>
+<label><input type="checkbox" id="pushComments"> Nové komentáre pod nápadmi</label>
+<label><input type="checkbox" id="pushStatus" checked> Zmena stavu môjho nápadu</label></fieldset>
+<fieldset><legend>Plánovač</legend>
+<label><input type="checkbox" id="pushPlans" checked> Nové návrhy stretnutí</label>
+<label><input type="checkbox" id="pushChanges" checked> Potvrdenie, zmena alebo zrušenie</label>
+<label><input type="checkbox" id="pushNudges" checked> Výzva na hlasovanie</label>
+<label><input type="checkbox" id="pushDay" checked> 24 hodín pred stretnutím</label>
+<label><input type="checkbox" id="pushHour" checked> Hodinu pred stretnutím</label></fieldset>
+<label><input type="checkbox" id="pushQuiet"> Nočný pokoj od 22.00 do 8.00 (slovenský čas)</label><p>Počas nočného pokoja sa upozornenia preskočia.</p>
 <button type="button" class="gold" id="pushToggle">Zapnúť upozornenia</button>
 <button type="button" id="pushSave" hidden>Uložiť voľby</button>
 <button type="button" id="pushTest" hidden>Vyskúšať</button>
@@ -123,6 +132,13 @@
 <p>Jeden hrnček za každého, kto bol aktívny za posledné dve minúty.</p>
 <p>Pri správe uvidí družina, komu sa zobrazila aspoň na sekundu. Po úprave sa počíta nové znenie.</p></div>
 </div></details>
+<details class="grimoire" id="updates"><summary>Čo je nové</summary><div class="leaf">
+<h3>1. január 2027 · Správy od ohňa</h3>
+<p>Diskutuj pod nápadmi. Červené počítadlá ukážu neprečítané novinky aj návrhy, na ktoré si ešte neodpovedal. V Nastaveniach si vyber, čo má prísť na telefón.</p>
+<h3>1. január · Plánovač a vernosť</h3>
+<p>Navrhni až šesť termínov a potvrdenú hru si ulož do kalendára. Pri príchode ťa čaká denná odmena. Keď sa zídeme všetci piati, pribudne spoločný bonus.</p>
+<h3>31. december 2026 · Živé ohnisko</h3>
+<p>Pri ohni sa objavujú návštevníci. Pozri si kroniku, úspechy a karty kamarátov alebo sa pridaj k spoločnému lovu.</p></div></details>
 <details class="grimoire" id="userPrefs"><summary>Môj účet</summary><div class="leaf"><p id="identity"></p><button id="link" class="gold">Prepojiť s Google účtom</button> <button id="out">Odhlásiť sa</button><details id="shortcut" class="box"><summary><img src="drak-d20-192.png" alt="" width="34" height="34">Pridať na plochu</summary>
 <p>Na ploche hľadaj draka s názvom <strong>Dračí Sabotéri</strong>.</p>
 <p id="installWarning" hidden>Ak si chceš prístup zachovať aj v samostatnej aplikácii, odporúčam najprv prepojiť Google účet vyššie.</p>
@@ -163,7 +179,7 @@
 <p>Hmla a búrka zmenia kulisu. Viac návštev zdvojnásobí šancu na osobné stretnutie ostatným hráčom. Efekty trvajú najviac 10 minút.</p>
 <p id="magicState"></p><button id="restore">Obnoviť prirodzený režim</button>
 </div></details>
-<details class="grimoire"><summary>Odkazy Strážcu ohňa</summary><div class="leaf"><form id="announce" class="box"><label>Odkaz pri ohni<textarea id="news" required maxlength="220"></textarea></label><button>Uložiť odkaz</button></form>
+<details class="grimoire"><summary>Odkazy Strážcu ohňa</summary><div class="leaf"><form id="announce" class="box"><label>Odkaz pri ohni<textarea id="news" required maxlength="220"></textarea></label><button>Uložiť odkaz</button> <button type="button" class="plain" id="askGroup">Vložiť otázku pre družinu</button></form>
  
 <form id="bulletin" class="box"><label>Dočasný oznam<textarea id="flash" maxlength="220" required></textarea></label>
 <label>Platnosť<select id="flashHours"><option value="1">1 hodina</option><option value="6">6 hodín</option><option value="24">24 hodín</option><option value="72">72 hodín</option></select></label>
@@ -182,4 +198,4 @@
 <div id="dieTypes"></div><p id="rollInfo" role="status">Výsledok uvidí celá družina v chate.</p>
 <button id="rollDie" class="gold">Hodiť D20</button></dialog>
 <dialog id="emojiPicker" aria-labelledby="emojiTitle"><div class="row"><h3 id="emojiTitle"></h3><button type="button" id="emojiClose" aria-label="Zavrieť">✕</button></div><div id="emojiList"></div></dialog>
-<script src="pocasie.js?v=11"></script><script src="ohen.js?v=5"></script><script src="zvuk.js?v=6"></script><script src="spojenie.js?v=8"></script><script src="push-config.js?v=1"></script><script src="push.js?v=1"></script><script src="napady.js?v=2"></script><script src="zivot.js?v=2"></script><script src="navstevy.js?v=2"></script><script src="kronika.js?v=4"></script><script src="lov.js?v=6"></script><script src="kocky.js?v=1"></script><script src="strazca.js?v=1"></script><script src="vernost.js?v=1"></script><script src="planovac.js?v=1"></script><script src="tabor.js?v=20"></script></body></html>
+<script src="pocasie.js?v=11"></script><script src="ohen.js?v=5"></script><script src="zvuk.js?v=6"></script><script src="spojenie.js?v=8"></script><script src="push-config.js?v=1"></script><script src="push.js?v=2"></script><script src="napady.js?v=3"></script><script src="zivot.js?v=2"></script><script src="navstevy.js?v=2"></script><script src="kronika.js?v=4"></script><script src="lov.js?v=6"></script><script src="kocky.js?v=1"></script><script src="strazca.js?v=1"></script><script src="vernost.js?v=1"></script><script src="planovac.js?v=2"></script><script src="tabor.js?v=21"></script></body></html>
