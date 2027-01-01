@@ -72,7 +72,7 @@ function initHunt(){
  try{toggle.checked=localStorage.getItem('camp-visits')!=='off';ambient.checked=(localStorage.getItem('camp-fx')??localStorage.getItem('camp-visits'))!=='off'}catch{}
  function stats(s){
   if(demo&&s)memory.set(path,s);
-  state=s;loaded=true;chronicle(s);updateCard(s);
+  state=s;loaded=true;chronicle(s);updateCard(s);window.rewardWallet?.(s);
   $('wealth').textContent=(s?.gold||0)+' ✦';
   $('coinBalance').textContent=String(s?.gold||0);
   $('purse').setAttribute('aria-label','Mešec · '+(s?.gold||0)+' zlatiek');
@@ -81,8 +81,8 @@ function initHunt(){
   if(visit&&!visit.shared&&!visit.practice&&(state?.caught||state?.ticket!==visit.ticket))stop()
  }
  if(demo){window.demoWallet=stats;stats(null)}
- else F.onSnapshot(wallet,snap=>{
-  if(!snap.metadata.hasPendingWrites)stats(snap.data()||null)
+ else F.onSnapshot(wallet,{includeMetadataChanges:true},snap=>{
+  if(!snap.metadata.hasPendingWrites&&!snap.metadata.fromCache)stats(snap.data()||null)
  },()=>{loaded=false;$('lastGuest').textContent='Mešec je nedostupný. Skontroluj pravidlá Firestore.';$('coinBalance').textContent='–';stop()});
  $('purse').onclick=()=>{jump('profile');$('lifeSettings').open=true;$('lifeSettings').scrollIntoView({block:'center'})};
 

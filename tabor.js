@@ -219,6 +219,7 @@ function renderLog(){
    const line=E('div','','dayBreak');line.dataset.at=at;list.push(line);previousDay=day
   }
   if(m.hunt&&Object.hasOwn(guests,m.hunt)){list.push(E("p",victory(m)+" · "+hourFormat.format(at),"arrival huntWin"));continue}
+  if(m.meeting){list.push(E('p','✦  '+m.body+' · '+hourFormat.format(at),'arrival huntWin'));continue}
   if(m.treasury){list.push(E('p','♛  '+m.body+' · '+hourFormat.format(at),'arrival huntWin'));continue}
   if(m.arrival){
    const p=m.arrival;
@@ -264,7 +265,7 @@ function loadLog(){
   let l=$('log'),height=l.scrollHeight,top=l.scrollTop,wasNear=near(),last=messages.at(-1)?.id;
   if(!first&&!window.campPush?.active()&&ringEnabled&&document.hidden&&Date.now()-lastRing>3500){
    const known=new Set(messages.map(m=>m.id)),latest=ms(messages.at(-1)?.at??0);
-   if(rows.some(m=>!m.treasury&&!m.hunt&&m.by!==uid()&&!known.has(m.id)&&ms(m.at)>=latest)){
+   if(rows.some(m=>!m.meeting&&!m.treasury&&!m.hunt&&m.by!==uid()&&!known.has(m.id)&&ms(m.at)>=latest)){
     lastRing=Date.now();ring()
    }
   }
@@ -420,12 +421,12 @@ function enter(){
  watch('party',rows=>{
   party=rows.sort((a,b)=>ms(a.joined)-ms(b.joined));
   const self=who(uid());if(!self){if(!demo){$('app').hidden=true;location.replace('./index.html#vstup');location.reload()}return}
-  me=self;roster();profile();renderLog();if(admin&&tab==="manage"){managePeople();overview()}
+  me=self;roster();profile();renderLog();window.checkCircle?.();if(admin&&tab==="manage"){managePeople();overview()}
  });
  watch('board',rows=>{worldBoard(rows);notice=rows.find(x=>x.id==='main')?.text||notice;$('notice').textContent=notice;if(document.activeElement!==$('news'))$('news').value=notice});
- watch('presence',rows=>{presence=rows;roster()});pulse();setInterval(()=>pulse(),90000);setInterval(roster,5000);
+ watch('presence',rows=>{presence=rows;roster();window.checkCircle?.()});pulse();setInterval(()=>pulse(),90000);setInterval(roster,5000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){pulse();markRead()}});
- initLife();initWorld();initDice();initChat();
+ initLife();initRewards();initWorld();initDice();initChat();
  window.campPush?.init().catch(()=>{});
  if(location.hash==='#napady'){history.replaceState(null,'',location.pathname+location.search);jump('ideas')}
 }

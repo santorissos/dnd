@@ -375,3 +375,20 @@ button.hunt.ghost{filter:drop-shadow(0 0 9px #83ffe2aa)}
 #magicState,#fateNote{color:#ffd289}
 .visitor.hunt.observer{pointer-events:none}
 @media(max-width:520px){#metrics{grid-template-columns:1fr 1fr}#boss:not([hidden]){flex:1.55}#nav:has(#boss:not([hidden])) button{padding-inline:1px;font-size:clamp(11px,3.55vw,14px)}}
+
+/* Vernosť ohňu */
+#giftPop{position:fixed;z-index:18;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:16px 38px;width:min(342px,92vw);text-align:center;pointer-events:none;border-radius:17px;border:1px solid #ca9355;background:radial-gradient(ellipse at top,#643a22,#1c2322 78%);box-shadow:0 12px 40px #0008,inset 0 0 0 4px #14151480;color:#ffdea6}
+#giftPop small{color:#ffd799;text-transform:uppercase;letter-spacing:2px;font:600 12px system-ui}
+#giftGold{display:block;color:#ffcf74;font:32px Georgia;margin:5px 0}
+#giftGold:before{content:'✦';font-size:21px;margin-right:8px}
+#giftClose{pointer-events:auto;position:absolute;right:3px;top:3px;border:0;background:transparent;color:inherit;width:40px;height:40px}
+#giftText{font:14px/1.4 system-ui;color:#eee3cf}
+@media(prefers-reduced-motion:no-preference){#giftPop{animation:rewardEntry .32s ease-out}@keyframes rewardEntry{from{opacity:0;transform:translate(-50%,-12px)}}}
+#rewardTrack{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0}
+.dayCell{padding:9px 0;text-align:center;border-radius:9px;background:#0d1a21;border:1px solid #32464d;color:#abc0bc}
+.dayCell small{display:block;letter-spacing:0;font:12px system-ui;color:inherit}
+.dayCell b{display:block;font:600 16px Georgia;margin-top:5px}
+.dayCell.collected{color:#ffda8b;background:#463220;border-color:#805933}
+.dayCell.current{border-color:#ffcb6e;box-shadow:0 0 9px #f7a94b38}
+#rewardInfo,#groupInfo{color:#a1e2d3}
+@media(max-width:390px){#loyalty .leaf{padding-inline:7px}.dayCell b{font-size:14px}#rewardTrack{gap:2px}}

@@ -12,7 +12,12 @@ function honours(s){
   ['Dračí problém','Chytený zlatý drak',b.gold,'♛'],
   ['Poštový lupič','Päťkrát chytený Martinov posol',b.post>=5,'✉'],
   ['Záchytná stanica','Odchytený opitý čarodejník',b.silvester,'✦'],
-  ['Rýchlejší ako Martin','Víťazstvo v spoločnom love za Martinovej prítomnosti',s?.faster,'⚡']
+  ['Rýchlejší ako Martin','Víťazstvo v spoločnom love za Martinovej prítomnosti',s?.faster,'⚡'],
+  ['Iskra putovania','3 dni pri ohni za sebou',s?.best>=3,'✧'],
+  ['Strážca pahreby','7 dní pri ohni za sebou',s?.best>=7,'♨'],
+  ['Pútnik dvoch týždňov','14 dní pri ohni za sebou',s?.best>=14,'☽'],
+  ['Nositeľ plameňa','30 dní pri ohni za sebou',s?.best>=30,'☀'],
+  ['Večný plameň','100 dní pri ohni za sebou',s?.best>=100,'✺']
  ]
 }
 function chronicle(s){

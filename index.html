@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101a1c"><meta name="robots" content="noindex"><title>Dračí Sabotéri</title>
-<link rel="stylesheet" href="tabor.css?v=20">
+<link rel="stylesheet" href="tabor.css?v=21">
 <meta name="apple-mobile-web-app-title" content="Dračí Sabotéri">
 <meta name="application-name" content="Dračí Sabotéri">
 <link rel="manifest" href="tabor.webmanifest?v=5">
@@ -8,6 +8,7 @@
 <link rel="apple-touch-icon" href="drak-d20-180.png"></head>
 <body>
 <div id="error" role="alert" hidden onclick="this.hidden=true"></div>
+<aside id="giftPop" hidden role="status" aria-live="polite" aria-atomic="true"><button type="button" aria-label="Zavrieť odmenu" id="giftClose">✕</button><small id="giftTitle"></small><strong id="giftGold"></strong><div id="giftText"></div></aside>
 <div id="huntVoice" class="huntVoice" role="status"></div><div id="huntNotice" role="status" hidden></div>
 <div id="toast" role="status" hidden></div>
 <main id="gate">
@@ -64,6 +65,10 @@
  <section id="profile" hidden><h2>Profil hráča</h2>
  <p>Tento profil patrí tebe. Podobizeň a titul ťa predstavujú ostatným v chate. Hernú postavu si zatiaľ vytvárať nemusíš.</p>
  <p>V Ohnisku sa dohadujeme, akú hru chceme. Čo by sa ti zišlo v hre alebo na webe? Napíš to do záložky <button type="button" class="ideaLink">Nápady</button>.</p><div id="account"></div>
+<details class="grimoire" id="loyalty"><summary>Vernosť ohňu <span id="currentRun"></span></summary>
+<div class="leaf"><div id="rewardTrack"></div><p id="runRecord"></p><p id="rewardInfo" role="status">Kontrolujem dnešnú odmenu…</p>
+<p>Každý siedmy deň otvoríš truhlicu so 7 až 10 zlatkami. Po vynechaní dňa začneš od jednotky. Rekord aj získané odznaky ti zostanú.</p>
+<p>Keď sme pri ohni všetci piati naraz, každý dostane 5 zlatiek navyše. Raz za deň podľa slovenského času.</p><p id="groupInfo"></p></div></details>
 <details class="grimoire" id="appearance"><summary>Moja podobizeň</summary>
 <div class="leaf"><p>Ťuknutím si vyber portrét. Titul ti môže zmeniť Strážca ohňa.</p><div id="faces"></div></div></details>
 <details class="grimoire" id="lifeSettings"><summary>Môj mešec <span id="wealth"></span></summary><div class="leaf">
@@ -155,4 +160,4 @@
 <div id="dieTypes"></div><p id="rollInfo" role="status">Výsledok uvidí celá družina v chate.</p>
 <button id="rollDie" class="gold">Hodiť D20</button></dialog>
 <dialog id="emojiPicker" aria-labelledby="emojiTitle"><div class="row"><h3 id="emojiTitle"></h3><button type="button" id="emojiClose" aria-label="Zavrieť">✕</button></div><div id="emojiList"></div></dialog>
-<script src="pocasie.js?v=11"></script><script src="ohen.js?v=5"></script><script src="zvuk.js?v=6"></script><script src="spojenie.js?v=8"></script><script src="push-config.js?v=1"></script><script src="push.js?v=1"></script><script src="napady.js?v=2"></script><script src="zivot.js?v=2"></script><script src="navstevy.js?v=2"></script><script src="kronika.js?v=3"></script><script src="lov.js?v=5"></script><script src="kocky.js?v=1"></script><script src="strazca.js?v=1"></script><script src="tabor.js?v=18"></script></body></html>
+<script src="pocasie.js?v=11"></script><script src="ohen.js?v=5"></script><script src="zvuk.js?v=6"></script><script src="spojenie.js?v=8"></script><script src="push-config.js?v=1"></script><script src="push.js?v=1"></script><script src="napady.js?v=2"></script><script src="zivot.js?v=2"></script><script src="navstevy.js?v=2"></script><script src="kronika.js?v=4"></script><script src="lov.js?v=6"></script><script src="kocky.js?v=1"></script><script src="strazca.js?v=1"></script><script src="vernost.js?v=1"></script><script src="tabor.js?v=19"></script></body></html>
