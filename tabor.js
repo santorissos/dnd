@@ -21,7 +21,7 @@ function badge(p){
  return ' '+medalList[i][3]
 }
 function named(p,name){
- const label=E('strong',name);
+ const label=E('strong',name);market.name(label,p);
  if(badge(p)){
   const mark=E('span',badge(p),'badgeMark');
   mark.title=medalList[p.badge][0];mark.setAttribute('aria-label',mark.title);
@@ -57,9 +57,9 @@ function badgeMenu(){
  }
 }
 function drawCard(p){
- clear('portraitArt',face(p.avatar));
+ clear('portraitArt',market.face(p));
  $('portraitName').textContent=p.name+badge(p);
- $('portraitTitle').textContent=p.title||'';
+ $('portraitTitle').textContent=market.title(p);
  const r=(p.id===uid()?privateRecord:null)||p.record;
  if(!r){clear('cardStats',E('p','Lovec zatiaľ nemá záznam v kronike.'));return}
  const stats=E('div','','huntStats');
@@ -130,7 +130,7 @@ function person(m){
  const row=E('div','','person'),info=E('div'),dot=E('i'),p=presence.find(x=>x.id===m.id);
  const live=m.id===uid()||!!p&&Date.now()-ms(p.seen)<120000;
  dot.className=live?'live':'';dot.title=live?'Nedávno aktívny':'Bez nedávnej aktivity';dot.setAttribute('aria-label',dot.title);
- info.append(named(m,m.name),E('em',m.title));row.append(portraitButton(m),info,dot);return row
+ info.append(named(m,m.name),E('em',market.title(m)));row.append(portraitButton(m),info,dot);return row
 }
 function portraitButton(p){
  if(!p)return face();
@@ -138,13 +138,13 @@ function portraitButton(p){
   drawCard(p);$('portrait').dataset.player=p.id;
   $('portrait').showModal()
  },'portraitButton');
- b.append(face(p.avatar));b.setAttribute('aria-label','Karta hráča – '+p.name);return b
+ b.append(market.face(p));b.setAttribute('aria-label','Karta hráča – '+p.name);return b
 }
 function roster(){
  updateCups(party.filter(m=>m.id===uid()||presence.some(p=>p.id===m.id&&Date.now()-ms(p.seen)<120000)));
  clear('members',...party.map(person));clear('team',...party.map(person));
  $('count').textContent=party.length+' / 5';
- clear('self',face(me.avatar),E('span',me.name));$('self').setAttribute('aria-label','Profil hráča – '+me.name);
+ clear('self',market.face(me),E('span',me.name));$('self').setAttribute('aria-label','Profil hráča – '+me.name);
  clear('account',person(me));clear('mentions',...party.filter(x=>x.id!==uid()).map(p=>btn('@'+p.name,()=>{let m=$('msg');m.setRangeText('@'+p.name+' ',m.selectionStart,m.selectionEnd,'end');m.focus()})));
  const typing=presence.filter(p=>p.id!==uid()&&who(p.id)&&p.typing&&Date.now()-ms(p.seen)<7500).map(p=>nameOf(p.id));
  $('typing').textContent=typing.length?typing.join(', ')+(typing.length>1?' píšu…':' píše…'):'';
@@ -444,12 +444,12 @@ function enter(){
  watch('party',rows=>{
   party=rows.sort((a,b)=>ms(a.joined)-ms(b.joined));
   const self=who(uid());if(!self){if(!demo){$('app').hidden=true;location.replace('./index.html#vstup');location.reload()}return}
-  me=self;roster();profile();renderLog();window.paintPlanner?.();window.checkCircle?.();if(admin&&tab==="manage"){managePeople();overview()}
+  me=self;roster();profile();renderLog();market.refresh();window.paintPlanner?.();window.checkCircle?.();if(admin&&tab==="manage"){managePeople();overview()}
  });
  watch('board',rows=>{worldBoard(rows);notice=rows.find(x=>x.id==='main')?.text||notice;$('notice').textContent=notice;if(document.activeElement!==$('news')&&!$('news').dataset.draft)$('news').value=notice});
  watch('presence',rows=>{presence=rows;roster();window.checkCircle?.()});pulse();setInterval(()=>pulse(),90000);setInterval(roster,5000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){pulse();markRead()}});
- initLife();initRewards();initPlanner();initWorld();initDice();initChat();
+ initLife();market.init();initRewards();initPlanner();initWorld();initDice();initChat();
  openIdeas();
  window.campPush?.init().catch(()=>{});
  window.campPush?.sync();

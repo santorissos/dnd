@@ -1,0 +1,80 @@
+:is(#rangeBox,#shopBox){width:min(510px,96vw);max-width:96vw;max-height:94dvh;padding:clamp(12px,3vw,21px);background:linear-gradient(155deg,#1d3539,#0b171f 70%);color:#f8eaca;border:1px solid #aa8555;border-radius:20px;box-shadow:0 25px 100px #000b;margin:auto;overscroll-behavior:contain}
+:is(#rangeBox,#shopBox)::backdrop{background:#010a10ce}
+.rgHead,.rgInfo,.rgBar,.rgItem{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+.rgHead small,#rgGold,#rgShots{color:#ffd68b;letter-spacing:1px}
+.rgHead h2{margin:2px 0 6px;font: bold 25px Georgia;color:#ffe4aa}
+.rgBar{margin:8px 0}
+.rgBar button,:is(#rangeBox,#shopBox) button{padding:9px 10px;min-height:43px;touch-action:manipulation;font-size:15px}
+:is(#rangeBox,#shopBox) button[aria-pressed=true]{color:#ffda8b;border-color:#deb372;background:#413328}
+#rgField .rgBar button{flex:auto}
+.rgInfo{font-size:14px;margin:10px 0;color:#d4ede6}
+#rgView{display:block;width:100%;height:auto;border-radius:12px;cursor:crosshair;touch-action:none}
+:is(#rangeBox,#shopBox) p{font-size:15px;line-height:1.4;margin:9px 0}
+:is(#rangeBox,#shopBox) .rgNote{color:#b4c9c7;font-size:13px}
+.rgItem{border-top:1px solid #ffffff24;padding:12px 0}
+.rgItem b{flex:1;font-size:15px}
+.rgItem i{display:grid;place-items:center;clip-path:polygon(50% 0,95% 24%,95% 76%,50% 100%,5% 76%,5% 24%);width:44px;height:48px;color:white;font:bold 17px Georgia;background:linear-gradient(135deg,var(--light),var(--dark));text-shadow:1px 2px 3px #000}
+:is(#rangeBox,#shopBox) [hidden]{display:none!important}
+#rgOpen{font-size:13px;padding:5px 8px;white-space:nowrap}
+#rgRows>strong{display:block;color:#ffda8b;font: bold 20px Georgia;margin:12px 0}
+#rgRows .rgItem b{overflow-wrap:anywhere}
+:is(#rangeBox,#shopBox) section{padding:0;margin:0}
+@media(max-width:415px){:is(#rangeBox,#shopBox)>.rgBar button{font-size:13px;padding:8px 6px}:is(#rangeBox,#shopBox)>.rgBar{gap:4px}#rgGold{font-size:13px}}
+.underSend{flex-wrap:wrap}
+#mkHero{display:flex;align-items:center;gap:15px;padding:14px 16px;margin:12px 0;border-radius:12px;background:linear-gradient(115deg,#382a1bd9,#0d222bea),url(camp.webp) center 65%/cover;border:1px solid #ba965861}
+#mkHero small,#rgItems small{display:block;color:#bbcfc8;font:normal 13px/1.35 system-ui;margin-top:3px}
+#mkHero strong{font: bold 19px Georgia}
+#mkAvatar{display:grid}
+#mkType{width:100%;margin-bottom:5px}
+#mkTabs button{flex:1;padding:8px 4px;font-size:14px}
+#rgItems h3{margin:17px 0 7px;font: bold 18px Georgia;color:#f8cc85}
+#rgItems b{min-width:76px;overflow-wrap:anywhere;line-height:1.25}
+#rgItems .rgItem{padding:12px 4px;gap:10px}
+#rgItems button{font-size:14px;padding:8px}
+#rgItems button:disabled{opacity:.72}
+#rgReceipt:not(:empty){border-left:2px solid #f4bf74;padding-left:9px;color:#ffdca5}
+.mkGlyph{display:grid;place-items:center;width:43px;font: bold 25px Georgia}
+.face.mkFrame,#portraitArt .face.mkFrame{box-shadow:0 0 0 2px var(--edge),0 0 9px var(--edge);outline:2px solid var(--rim);outline-offset:0;border:1px solid #19202f}
+.face.mkdotted,#portraitArt .face.mkdotted{outline:3px dotted var(--rim)}
+.face.mkdashed,#portraitArt .face.mkdashed{outline:3px dashed var(--rim)}
+.face.mkdouble,#portraitArt .face.mkdouble{outline:4px double var(--rim)}
+.face.mkglow,#portraitArt .face.mkglow{box-shadow:0 0 6px 3px var(--edge),0 0 14px var(--rim)}
+@media(prefers-reduced-motion:no-preference){
+ .face.mkglow{animation:mkHalo 2.6s ease-in-out infinite alternate}
+ @keyframes mkHalo{to{box-shadow:0 0 3px 1px var(--edge),0 0 6px var(--rim);outline-color:var(--edge)}}
+}
+.mkPowder #app canvas[data-fire]{filter:hue-rotate(135deg)}
+.mkCheers{position:absolute;bottom:7%;left:50%;transform:translateX(-50%);width:max-content;max-width:95%;padding:7px 12px;color:#ffe7ab;background:#10212ee8;border:1px solid #c29958;border-radius:14px;font: bold 14px Georgia;z-index:5;pointer-events:none}
+@media(max-width:385px){#rgItems .rgItem{gap:7px}#rgItems button{font-size:13px;padding:7px 5px}}
+#mkHero small,#rgItems small{letter-spacing:normal}
+#rgItems .rgItem:has(button+button){background:#ffc6700d;padding:10px;border-radius:12px}
+#rgItems .rgItem:has(button+button) b{flex-basis:70%}
+#rgItems .rgItem:has(button+button) button{flex:1}
+
+#campTools{display:grid;grid-template-columns:1fr 1.16fr .86fr;border-top:1px solid #aa8555a3;background:linear-gradient(#26373b,#132127)}
+#campTools button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:53px;min-width:0;padding:7px 2px;background:none;border:0;border-radius:0;color:#ffdfaf;font: bold 15px Georgia}
+#campTools button+button{border-left:1px solid #ab865255}
+#campTools button:hover,#campTools button:focus-visible{background:#ffcb7617;color:#fff4cd}
+#campTools svg{width:21px;height:21px;color:#edb464}
+#shopGold{color:#ffdc95;margin-left:auto}
+#testMarket{width:100%;margin-top:6px}
+#rgView{touch-action:none;user-select:none;-webkit-touch-callout:none}
+#rangeBox{width:min(605px,96vw)}
+#rgField #rgMsg{min-height:2.8em}
+#rgWind{font-weight:bold;color:#ffcd7d}
+@media(max-width:370px),(min-width:781px) and (max-width:1070px){#campTools button{flex-direction:column;gap:3px;font-size:14px}#shopTitle{font-size:20px}}
+@media(max-height:550px) and (orientation:landscape){#rgView{max-height:47dvh;width:auto;max-width:100%;margin:auto}#rangeBox .rgHead small{display:none}#rangeBox .rgHead h2{font-size:20px}}
+
+#gearPreview{display:grid;grid-template-columns:64px minmax(0,1fr) 44px;align-items:center;gap:15px;background:linear-gradient(105deg,#0c2125dd,#291b15cc),url(camp.webp) center 65%/cover;border:1px solid #aa855579;border-radius:15px;padding:20px 14px}
+#gearFace{display:grid;place-items:center}
+#gearFace .face{width:62px;height:62px;font-size:33px}
+#gearName{font: bold 20px Georgia;overflow-wrap:anywhere}
+#gearTitle{display:block;color:#ecd5b7;letter-spacing:normal;font:14px/1.35 Georgia;margin-top:5px;overflow-wrap:anywhere}
+#gearDie{padding:0;border:0}
+#gearList{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr))}
+#gearList label{min-width:0;color:#eac48b;font-size:14px}
+#gearList select{display:block;margin-top:4px;width:100%;font-size:16px;min-height:44px;text-overflow:ellipsis;color:#f5eee1}
+#gearList select:disabled{opacity:.68}
+#gearStatus{color:#c3dfc5}
+#gearShop{width:100%;color:#ffdc94}
+@media(max-width:420px){#gearPreview{grid-template-columns:46px minmax(0,1fr) 36px;padding:15px 9px;gap:10px}#gearFace .face{width:44px;height:44px;font-size:23px}#gearName{font-size:17px}#gearDie i{width:36px;height:40px}}

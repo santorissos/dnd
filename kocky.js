@@ -69,8 +69,8 @@ const dice3D=(()=>{
    ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();
    const light=dot(norm,[-.35,.55,.72]);
    const gradient=ctx.createLinearGradient(x-60,y-80,x+50,y+80);
-   gradient.addColorStop(0,'hsl(173 55% '+(27+light*25)+'%)');
-   gradient.addColorStop(1,'hsl(200 66% '+(12+light*13)+'%)');
+   gradient.addColorStop(0,`hsl(${window.dieHues?.[0]??173} 62% `+(27+light*25)+'%)');
+   gradient.addColorStop(1,`hsl(${window.dieHues?.[1]??200} 70% `+(12+light*13)+'%)');
    ctx.fillStyle=gradient;ctx.fill();ctx.strokeStyle='#edba68';ctx.lineJoin='round';ctx.lineWidth=4;ctx.stroke();
    if(facing<.12)continue;
    const radius=Math.min(...pts.map(p=>Math.hypot(p[0]-x,p[1]-y)));

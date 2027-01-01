@@ -72,6 +72,7 @@ function initHunt(){
  try{toggle.checked=localStorage.getItem('camp-visits')!=='off';ambient.checked=(localStorage.getItem('camp-fx')??localStorage.getItem('camp-visits'))!=='off'}catch{}
  function stats(s){
   if(demo&&s)memory.set(path,s);
+  window.rangeWallet?.(s);
   state=s;loaded=true;chronicle(s);updateCard(s);window.rewardWallet?.(s);
   $('wealth').textContent=(s?.gold||0)+' ✦';
   $('coinBalance').textContent=String(s?.gold||0);

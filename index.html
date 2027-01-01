@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101a1c"><meta name="robots" content="noindex"><title>Dračí Sabotéri</title>
 <link rel="stylesheet" href="tabor.css?v=23">
+<link rel="stylesheet" href="strelnica.css?v=4">
 <meta name="apple-mobile-web-app-title" content="Dračí Sabotéri">
 <meta name="application-name" content="Dračí Sabotéri">
 <link rel="manifest" href="tabor.webmanifest?v=5">
@@ -30,7 +31,7 @@
  <button data-tab="manage" hidden id="boss">Strážca ohňa</button>
  </nav>
  <div class="layout"><aside>
- <div class="painting"><div class="scene"><div class="art"><img data-base="camp" src="camp.webp?v=5" alt="Ohnisko medzi stanom a jazerom pod hviezdami" width="960" height="640"><canvas aria-hidden="true" width="960" height="640" data-fire="0.5,0.767,0.238"></canvas></div><button type="button" class="pauseFire" aria-label="Pozastaviť oheň">Ⅱ</button></div><div class="letter"><div id="cups" role="img"></div><small>ODKAZ PRI OHNI</small><p id="notice"></p><div class="motto"><i>Que sera, sera</i> <span aria-hidden="true">✦</span> Čo bude, to bude.</div></div></div>
+ <div class="painting"><div class="scene"><div class="art"><img data-base="camp" src="camp.webp?v=5" alt="Ohnisko medzi stanom a jazerom pod hviezdami" width="960" height="640"><canvas aria-hidden="true" width="960" height="640" data-fire="0.5,0.767,0.238"></canvas></div><button type="button" class="pauseFire" aria-label="Pozastaviť oheň">Ⅱ</button></div><div id="campTools" role="group" aria-label="Pri ohni"><button type="button" id="rgOpen" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 20 4M14 4h6v6M4 14v6h6M3 5q16-2 16 16L3 5Z"/></svg>Strelnica</button><button type="button" id="toShop" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 5 4h14l2 6q-2 4-6 1-3 3-6 0-4 3-6-1ZM5 13v7h14v-7M10 20v-5h4v5M9 10l1-6m5 6-1-6"/></svg>Obchodník</button><button type="button" id="diceOpen" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 22 8v9l-10 5-10-5V8ZM2 8l10 4 10-4m-10 4v10M9 6h.5m5 2h.5M6 13h.5m1.5 3h.5m7-2h.5m2-2h.5M18 16h.5"/></svg>Kocky</button></div><div class="letter"><div id="cups" role="img"></div><small>ODKAZ PRI OHNI</small><p id="notice"></p><div class="motto"><i>Que sera, sera</i> <span aria-hidden="true">✦</span> Čo bude, to bude.</div></div></div>
  <div class="panel roster"><div class="row"><h3>V tábore</h3><span id="count"></span></div><div id="members"></div></div>
  </aside>
  <div class="panel workspace">
@@ -46,7 +47,7 @@
  <form id="send"><div id="quote" hidden></div>
  <div class="compose"><textarea id="msg" rows="2" required maxlength="1200" aria-label="Správa" placeholder="Napíš ostatným…"></textarea>
  <button type="button" id="emojiOpen" aria-label="Vlož smajlíka">🙂</button><button class="gold" aria-label="Odoslať">Poslať ➤</button></div>
- <div class="underSend"><button type="button" id="diceOpen" aria-haspopup="dialog">⚄ Hodiť</button><div id="mentions"></div></div></form></section>
+ <div class="underSend"><div id="mentions"></div></div></form></section>
 <section id="planner" hidden>
  <div class="planTop"><div><small>DRUŽINA</small><h2>Plánovač</h2></div><button id="newMeet" class="gold" aria-expanded="false" aria-controls="meetForm">+ Stretnutie</button></div>
  <form id="meetForm" class="box" hidden>
@@ -90,10 +91,17 @@
 <div class="leaf"><div id="rewardTrack"></div><p id="runRecord"></p><p id="rewardInfo" role="status">Kontrolujem dnešnú odmenu…</p>
 <p>Každý siedmy deň otvoríš truhlicu so 7 až 10 zlatkami. Po vynechaní dňa začneš od jednotky. Rekord aj získané odznaky ti zostanú.</p>
 <p>Keď sme pri ohni všetci piati naraz, každý dostane 5 zlatiek navyše. Raz za deň podľa slovenského času.</p><p id="groupInfo"></p></div></details>
+<details class="grimoire" id="gear"><summary>🎒 Moja výbava <span id="gearCount"></span></summary>
+<div class="leaf">
+ <div id="gearPreview"><span id="gearFace"></span><div><strong id="gearName"></strong><small id="gearTitle"></small></div><span class="rgItem" id="gearDie"></span></div>
+ <p id="gearHint"></p><div id="gearList"></div>
+ <p role="status" id="gearStatus"></p><button id="gearShop" type="button" aria-haspopup="dialog">Navštíviť obchodníka</button>
+</div></details>
 <details class="grimoire" id="appearance"><summary>Moja podobizeň</summary>
 <div class="leaf"><p>Ťuknutím si vyber portrét. Titul ti môže zmeniť Strážca ohňa.</p><div id="faces"></div></div></details>
 <details class="grimoire" id="lifeSettings"><summary>Môj mešec <span id="wealth"></span></summary><div class="leaf">
 <div class="huntStats"><div><strong id="earned">–</strong> Zlatky</div><div><strong id="caughtCount">–</strong> Úlovky</div></div>
+<div class="rgBar"><button id="rgPurse">🏹 Lukostreľba</button><button id="rgMerchant">Potulný obchodník</button></div>
 <p id="lastGuest">Kontrolujem mešec…</p>
 <p>⚔ Keď sú pri ohni aspoň dvaja, môže sa objaviť drak. Prvý úspešný lovec berie všetky zlatky. Ostatných návštevníkov lovíš sám.</p>
 <p>Ťukni na návštevníka alebo stlač <kbd>K</kbd>, kým nezmizne. Nikdy nevieš, kto pôjde okolo. Keď píšeš, návštevníci počkajú.</p>
@@ -198,4 +206,30 @@
 <div id="dieTypes"></div><p id="rollInfo" role="status">Výsledok uvidí celá družina v chate.</p>
 <button id="rollDie" class="gold">Hodiť D20</button></dialog>
 <dialog id="emojiPicker" aria-labelledby="emojiTitle"><div class="row"><h3 id="emojiTitle"></h3><button type="button" id="emojiClose" aria-label="Zavrieť">✕</button></div><div id="emojiList"></div></dialog>
-<script src="pocasie.js?v=11"></script><script src="ohen.js?v=5"></script><script src="zvuk.js?v=6"></script><script src="spojenie.js?v=8"></script><script src="push-config.js?v=1"></script><script src="push.js?v=2"></script><script src="napady.js?v=3"></script><script src="zivot.js?v=2"></script><script src="navstevy.js?v=2"></script><script src="kronika.js?v=4"></script><script src="lov.js?v=6"></script><script src="kocky.js?v=1"></script><script src="strazca.js?v=1"></script><script src="vernost.js?v=1"></script><script src="planovac.js?v=2"></script><script src="tabor.js?v=21"></script></body></html>
+<dialog id="rangeBox" aria-labelledby="rangeName">
+ <div class="rgHead"><div><small>ŠTIAVNICKÉ LESY</small><h2 id="rangeName">Lukostreľba</h2></div><button id="rgClose" aria-label="Zavrieť">✕</button></div>
+ <div class="rgBar"><button id="toRange">Strelnica</button><button id="toRank">Poradie</button><strong id="rgGold"></strong></div>
+ <section id="rgField">
+  <div class="rgInfo"><span id="rgLimit"></span><span id="rgWind"></span></div>
+  <canvas tabindex="0" id="rgView" width="960" height="510" aria-label="Pevný terč. Mier ťahaním alebo šípkami a vystreľ pustením alebo medzerníkom."></canvas>
+  <div class="rgInfo"><strong id="rgScore"></strong><span id="rgShots"></span></div>
+  <p id="rgMsg" role="status"></p>
+  <div class="rgBar"><button class="gold" id="rgStart">Súťažiť</button><button id="rgTrain">Tréning</button><button id="rgShoot" class="gold" hidden>Vystreliť</button><button id="rgRetry" hidden>Uložiť znova</button></div>
+  <p class="rgNote">Podrž scénu, ťahaním posuň mieridlo a pusť. Mier proti vetru. Každý 1 m/s vychýli šíp o jednu rysku. Na klávesnici použi šípky a medzerník.</p>
+  <p class="rgNote">Tri šípy za kolo · od stredu 5, 3, 2 alebo 1 bod. Body z troch kôl sa sčítajú do denného poradia. Pokus sa počíta od štartu. Dokonči ho pred polnocou bez obnovenia stránky. Tréning je neobmedzený a bez odmeny.</p>
+ </section>
+ <section id="rgRank" hidden><div class="rgBar"><button id="rgToday">Dnes</button><button id="rgYesterday">Včera</button></div><p id="rgDate"></p><div id="rgRows"></div><p id="rgPay" role="status"></p><p class="rgNote">O polnoci slovenského času sa poradie uzavrie. Za 1. až 5. miesto získaš 10, 7, 5, 3 alebo 2 ✦. Potrebuješ aspoň bod. Remíza znamená rovnakú odmenu, po dvoch prvých nasleduje tretí. Zlatky sa pripíšu pri ďalšej návšteve ohniska.</p></section>
+ </dialog>
+<dialog id="shopBox" aria-labelledby="shopTitle">
+ <div class="rgHead"><div><small>TRH PRI OHNI</small><h2 id="shopTitle">Potulný obchodník</h2></div><strong id="shopGold"></strong><button id="shopClose" aria-label="Zavrieť">✕</button></div>
+ <section id="rgStore">
+ <button id="testMarket" hidden></button>
+  <div id="mkHero"><span id="mkAvatar"></span><div><strong id="mkName"></strong><small id="mkTitle"></small></div></div>
+  <p id="rgVisit"></p>
+  <div id="mkTabs" class="rgBar"><button id="mkSale">Ponuka</button><button id="mkBag">Moje veci</button><button id="mkAll">Katalóg</button></div>
+  <select id="mkType" aria-label="Druh tovaru"></select>
+  <p id="rgReceipt" role="status"></p><div id="rgItems"></div>
+  <p class="rgNote">Kúpené veci môžeš meniť kedykoľvek. Kocky vidíš pri vlastnom hode, ostatné ozdoby vidí aj partia. Kúzla sa použijú ihneď a účinkujú minútu. Naraz môže pôsobiť len jedno.</p>
+ </section>
+</dialog>
+<script src="pocasie.js?v=11"></script><script src="ohen.js?v=5"></script><script src="zvuk.js?v=6"></script><script src="spojenie.js?v=8"></script><script src="push-config.js?v=1"></script><script src="push.js?v=2"></script><script src="napady.js?v=3"></script><script src="zivot.js?v=2"></script><script src="navstevy.js?v=2"></script><script src="kronika.js?v=4"></script><script src="lov.js?v=7"></script><script src="kocky.js?v=2"></script><script src="strazca.js?v=1"></script><script src="vernost.js?v=1"></script><script src="planovac.js?v=2"></script><script src="obchod.js?v=4"></script><script src="strelnica.js?v=4"></script><script src="tabor.js?v=22"></script></body></html>
