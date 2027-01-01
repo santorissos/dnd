@@ -392,3 +392,60 @@ button.hunt.ghost{filter:drop-shadow(0 0 9px #83ffe2aa)}
 .dayCell.current{border-color:#ffcb6e;box-shadow:0 0 9px #f7a94b38}
 #rewardInfo,#groupInfo{color:#a1e2d3}
 @media(max-width:390px){#loyalty .leaf{padding-inline:7px}.dayCell b{font-size:14px}#rewardTrack{gap:2px}}
+
+/* Kalendár družiny */
+.planTop,.planLine,.monthBar,.calKey,.planActions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.planTop h2{margin-top:3px}
+#planner h3{margin:0;color:#ffe4ae;font:600 19px Georgia}
+.calendar,.meetCard,.emptyPlan{margin:16px 0;border-radius:16px;background:#0b1922c9;border:1px solid #73614399;padding:14px;overflow-wrap:anywhere}
+.calendar{background:radial-gradient(ellipse at 50% 0,#294044,#10202a 75%)}
+.monthBar button{font:24px/1 Georgia;min-width:44px;padding:8px 12px}
+.calendarGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;margin:14px 0 7px}
+.calendarGrid>span{font-size:13px;color:#c0d0cf;padding-bottom:5px}
+.calendarGrid button{min-width:0;padding:5px 0 2px;background:#11252ede;border:1px solid transparent;font:500 15px system-ui;min-height:43px}
+.calendarGrid button[aria-current]{color:#ffdc95;border-color:#bf9452}
+.calendarGrid button[aria-pressed=true]{color:white;background:#46554c;border-color:#ffd185}
+.calendarGrid button span{display:block;font:10px/12px system-ui;height:12px}
+.calendarGrid i{font-style:normal;margin:0 1px}
+.calendarGrid i,.calKey>span,.meetCard>small{color:#ffd184}
+.calendarGrid .fixedMark,.calKey>span+span,.booked>small{color:#84dec8}
+.calKey{font-size:13px;justify-content:flex-start;gap:12px}
+.calKey button{margin-left:auto}
+#planner p{margin:7px 0;font-size:14px}
+#planner .zone{font-size:13px;color:#adc0be}
+#meetForm input,#meetForm select,.planSlot>*{min-width:0;max-width:100%}
+.planSlot{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr) 40px;gap:6px;align-items:center;margin-bottom:8px}
+#planner .planSlot input{margin:0;padding:8px 4px;min-height:44px}
+.planSlot button{padding:7px;font-size:18px}
+#meetForm .planActions{margin-top:12px}
+#meetError,.cancelMeet.plain{color:#ffb6a4}
+.meetCard.booked{border-color:#548d80;background:linear-gradient(145deg,#193a39,#0a1922)}
+.meetCard h3{margin-top:6px!important}
+.meetWhen{padding:14px 0;border-top:1px solid #405352}
+.meetWhen.marked{border-color:#ffcf80}
+.meetWhen strong{color:#fff1cf;font-size:16px}
+#planner .yesCount{color:#ffcf80;font-size:13px}
+.rsvp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.rsvp button{padding:9px 2px;font-size:14px;min-height:43px}
+.rsvp [aria-pressed=true]{background:#664d24}
+.rsvp [data-answer=yes][aria-pressed=true]{background:#256154;color:#dcfff5;border-color:#82d8c6}
+.rsvp [data-answer=no][aria-pressed=true]{background:#763935;color:#ffebe0;border-color:#f6a58e}
+.rsvpNames{font-size:13px;color:#aabfbe;margin:10px 0;line-height:1.55}
+.rsvpNames .yes{color:#9fe0c8}.rsvpNames .no{color:#ffb6a4}
+.bookMeet{color:#ffd78a;border-color:#846943;font-size:14px}
+#nextMeeting{width:100%;text-align:left;border:0;border-bottom:1px solid #63938866;background:#1a3938;color:#a9ebd8;border-radius:0;padding:12px 16px;overflow-wrap:anywhere}
+.emptyPlan{text-align:center}
+@media(max-width:600px){
+ #planner{padding:13px}
+ #planner .calendar,#planner .meetCard,#meetForm{padding:9px}
+ .calendarGrid{gap:2px}
+ #nav{display:grid;grid-template-columns:repeat(4,1fr)}
+ #nav:has(#boss:not([hidden])){grid-template-columns:repeat(3,1fr)}
+ #nav #boss{grid-column:span 2}
+ #nav:has(#boss:not([hidden])) button,#nav button{font-size:14px;min-height:41px;padding:7px 1px}
+ .planTop h2{font-size:24px}
+ #newMeet{padding:10px;font-size:14px}
+ .rsvp button{font-size:13px}
+ #planner .planSlot{grid-template-columns:minmax(0,1fr) 40px}
+ #planner .planSlot input[type=date]{grid-column:1/-1}
+}

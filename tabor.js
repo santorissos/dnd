@@ -122,6 +122,7 @@ function jump(target){
  document.querySelectorAll('[data-tab]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.tab===tab)));
  $('welcome').hidden=tab!=='chat'||welcomeHidden;
  if(tab==='chat'){bottom();markRead()}
+ window.paintPlanner?.();
  if(tab==='ideas')openIdeas();
  switchGuard(tab==='manage')
 }
@@ -421,12 +422,12 @@ function enter(){
  watch('party',rows=>{
   party=rows.sort((a,b)=>ms(a.joined)-ms(b.joined));
   const self=who(uid());if(!self){if(!demo){$('app').hidden=true;location.replace('./index.html#vstup');location.reload()}return}
-  me=self;roster();profile();renderLog();window.checkCircle?.();if(admin&&tab==="manage"){managePeople();overview()}
+  me=self;roster();profile();renderLog();window.paintPlanner?.();window.checkCircle?.();if(admin&&tab==="manage"){managePeople();overview()}
  });
  watch('board',rows=>{worldBoard(rows);notice=rows.find(x=>x.id==='main')?.text||notice;$('notice').textContent=notice;if(document.activeElement!==$('news'))$('news').value=notice});
  watch('presence',rows=>{presence=rows;roster();window.checkCircle?.()});pulse();setInterval(()=>pulse(),90000);setInterval(roster,5000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){pulse();markRead()}});
- initLife();initRewards();initWorld();initDice();initChat();
+ initLife();initRewards();initPlanner();initWorld();initDice();initChat();
  window.campPush?.init().catch(()=>{});
  if(location.hash==='#napady'){history.replaceState(null,'',location.pathname+location.search);jump('ideas')}
 }
