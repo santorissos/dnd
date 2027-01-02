@@ -13,7 +13,7 @@ const portraits={"elfka":"Elfka","trpaslik":"Trpaslík","vlk":"Vlk","carodejka":
 const symbols=["🍻","😂","❤️","👍","🐉","🔥","😍","🤣","😅","😭","😮","😎","🤔","🙈","😈","😇","🥳","🙃","🫡","👀","👏","🙏","👎","💪","🎲","⚔️","🛡️","🏹","🧙","💀","🐺","🦉","✨","🏆","🍗","💤"];
 const newFaces=['Trpasličí krčmár','Elfský hraničiar','Temná čarodejnica','Ryšavá bojovníčka','Goblin alchymista','Nekromant','Paladin','Mačací zlodej','Starý knihovník','Mímik','Pirátska kapitánka','Jašterí šaman','Sova učenka','Orčí kováč','Mesačná kňažka','Polovičník hudobník'];
 const faceKeys=newFaces.map((_,i)=>'tvar'+i);
-const gallery=[...faceKeys,...Object.keys(portraits),...pictures.slice(3)];
+const gallery=[...faceKeys,...Object.keys(portraits)];
 const medalList=honours(null);
 function badge(p){
  const i=p?.badge;
@@ -75,6 +75,11 @@ function drawCard(p){
  if(badges.childElementCount)$('cardStats').append(badges)
 }
 function face(v){
+ if(campGoods[v]?.type==='likeness'){
+  const i=Number(campGoods[v].art[0]),pic=E('span','','face tile shopPortrait');
+  pic.style.backgroundPosition=(i%3*50)+'% '+(Math.floor(i/3)*50)+'%';
+  pic.setAttribute('aria-hidden','true');return pic
+ }
  const i=faceKeys.indexOf(v);
  if(i>=0){
   const pic=E('span','','face tile');
@@ -115,12 +120,12 @@ function preview(){
  memory.set('ideas/two',{category:'web',by:'t',name:'Martin',at:now-86400000,status:'planned',votes:{a:true,m:true},body:'Hodila by sa anketa na výber termínu. Tentoraz aj zahlasujem.'});
  me={id:'m',...memory.get('party/m')}
 }
-let welcomeHidden=false;
+
 function jump(target){
  if(target==='manage'&&!admin)target='chat';
  $('error').hidden=true;tab=target;document.querySelectorAll('.workspace section').forEach(el=>el.hidden=el.id!==tab);
  document.querySelectorAll('[data-tab]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.tab===tab)));
- $('welcome').hidden=tab!=='chat'||welcomeHidden;
+
  if(tab==='chat'){bottom();markRead()}
  window.paintPlanner?.();
  if(tab==='ideas'){openIdeas();renderIdeas()}
@@ -154,7 +159,7 @@ function profile(){
  if($('portrait').open){
   const p=who($('portrait').dataset.player);if(p)drawCard(p);else $('portrait').close()
  }
- clear('faces',...gallery.map(pic=>{let b=btn('',()=>put('party/'+uid(),{avatar:pic},true));b.append(face(pic));b.setAttribute('aria-label',newFaces[faceKeys.indexOf(pic)]||portraits[pic]||names[pic]||pic);b.setAttribute('aria-pressed',String(me.avatar===pic));return b}));
+ market.gallery();
  $('installWarning').hidden=demo||!user.isAnonymous;
  $('identity').textContent=demo?'Skúšobný profil.':user.isAnonymous?'Prístup je uložený len v tomto prehliadači. Pred zmenou zariadenia si prepoj Google účet.':'Prihlásenie cez Google · '+user.email;
  $('link').hidden=demo||!user.isAnonymous;$('out').hidden=demo||user.isAnonymous;
@@ -415,27 +420,17 @@ function checkMedals(){
  const key='medals-seen-'+uid(),earned=privateRecord.won.map((ok,i)=>ok?i:-1).filter(i=>i>=0);
  let seen=[];
  try{seen=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
- const open=tab==='profile'&&$('medalHeading').parentElement.open;
+ const open=tab==='profile'&&$('progressLog').open&&$('medalHeading').parentElement.open;
  const fresh=!open&&earned.some(i=>!seen.includes(i));
  if(open)try{localStorage.setItem(key,JSON.stringify(earned))}catch{}
- for(const id of ['self','medalHeading'])$(id).classList.toggle('hasMedals',fresh)
+ for(const id of ['self','medalHeading','progressHeading'])$(id).classList.toggle('hasMedals',fresh)
 }
 function enter(){
  $('gate').hidden=true;$('app').hidden=false;
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>jump(b.dataset.tab));
- const greetings=['Prisadni si, postavu zatiaľ netreba.','Kocky oddychujú. Čo podnikneme?','Oheň horí, miesto pre teba je voľné.','Hrnček je tvoj. Čo máš nové?','Ak stretneš posla, opýtaj sa ho na Martina.'];
- document.querySelector('#welcome strong').textContent=greetings[Math.floor(Math.random()*greetings.length)];
+ $('progressLog').ontoggle=checkMedals;
  $('medalHeading').parentElement.ontoggle=checkMedals;
  $('self').onclick=()=>{jump('profile');$('profile').scrollIntoView({block:'start'})};
- const welcomeKey='saboteri-welcome-1-'+uid();
- if(!demo)try{welcomeHidden=localStorage.getItem(welcomeKey)==='hidden'}catch{}
- $('hideWelcome').onclick=()=>{
-  welcomeHidden=true;$('welcome').hidden=true;
-  if(!demo)try{localStorage.setItem(welcomeKey,'hidden')}catch{}
- };
- document.querySelectorAll('.ideaLink').forEach(button=>button.onclick=()=>{
-  jump('ideas');$('ideas').scrollIntoView({block:'start'})
- });
  if(!demo)try{seen=Number(localStorage.getItem('drak-'+uid()))||0}catch{}
  // Leave the room when this browser changes Firebase accounts in another tab.
  if(!demo)A.onAuthStateChanged(auth,next=>{if(next?.uid!==uid()){ $('app').hidden=true;location.reload() }})
@@ -449,7 +444,7 @@ function enter(){
  watch('board',rows=>{worldBoard(rows);notice=rows.find(x=>x.id==='main')?.text||notice;$('notice').textContent=notice;if(document.activeElement!==$('news')&&!$('news').dataset.draft)$('news').value=notice});
  watch('presence',rows=>{presence=rows;roster();window.checkCircle?.()});pulse();setInterval(()=>pulse(),90000);setInterval(roster,5000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){pulse();markRead()}});
- initLife();market.init();initRewards();initPlanner();initWorld();initDice();initChat();
+ initLife();market.init();initRewards();window.refreshArchers();initPlanner();initWorld();initDice();initChat();
  openIdeas();
  window.campPush?.init().catch(()=>{});
  window.campPush?.sync();

@@ -6,7 +6,7 @@
  const unlocked=()=>Date.now()>=opensAt;
  const used=w=>w?.bowDay===fireDay()?w.bowCount:0;
  function paintWallet(w){
-  wallet=w;window.dieHues=campGoods[w?.dieSkin]?.art.map(Number)??[173,200];
+  wallet=w;window.dieMotif=campGoods[w?.dieSkin]?.motif;window.dieHues=campGoods[w?.dieSkin]?.art.map(Number)??[173,200];
   market.show(w);if(box.open)render();collect()
  }
  window.rangeWallet=paintWallet;
@@ -15,6 +15,78 @@
  const rank=(b,id)=>1+b.ids.filter(i=>b.scores[i]>b.scores[id]).length;
  const due=w=>w?.bowDay<fireDay()&&w.bowTotal>0&&!w.bowPaid;
  let paying=false,stopBoard,previous=false,attemptAt=0;
+ const firstDay=Date.UTC(2027,0,2)/86400000;
+ const monday=d=>d-(d+3)%7;
+ const dayText=d=>new Date(d*86400000).toLocaleDateString('sk-SK',{timeZone:'UTC'});
+ const cache=new Map();
+ let weekly=false,epoch=0,crownedWeek=-1,loadingWeek=-1,leaders=[],retryWeek=0;
+ function demoBoard(date){
+  const saved=memory.get(board(date));
+  if(saved||date>=fireDay()||date<firstDay)return saved;
+  return {ids:['a','m','t'],scores:{a:16+date%21,m:12+(date*5)%27,t:10+(date*7)%21}}
+ }
+ function historic(date){
+  if(date<firstDay)return Promise.resolve(null);
+  if(demo)return Promise.resolve(demoBoard(date));
+  if(!cache.has(date))cache.set(date,F.getDocFromServer(ref(board(date))).then(s=>s.data()).catch(e=>{cache.delete(date);throw e}));
+  return cache.get(date)
+ }
+ function standings(days){
+  const scores=new Map();
+  for(const b of days)for(const id of b?.ids||[]){
+   if(!scores.has(id))scores.set(id,[]);
+   scores.get(id).push(b.scores[id])
+  }
+  return [...scores].map(([id,all])=>{
+   const best=all.sort((a,b)=>b-a).slice(0,3);
+   return {id,best,total:best.reduce((a,b)=>a+b,0)}
+  }).filter(r=>r.total>0).sort((a,b)=>b.total-a.total)
+ }
+ function past(start,end){
+  return Promise.all(Array.from({length:Math.max(0,end-start)},(_,i)=>historic(start+i)))
+ }
+ const repaint=()=>{if(me){roster();profile();renderLog();market.refresh()}};
+ window.archerTitle=id=>crownedWeek===monday(fireDay())&&leaders.includes(id)?'🏹 Zlatý šíp':'';
+ window.refreshArchers=async()=>{
+  if(!user||!me||$('app').hidden)return;
+  const week=monday(fireDay());
+  if(loadingWeek===week||crownedWeek===week||Date.now()<retryWeek)return;
+  loadingWeek=week;
+  if(leaders.length){leaders=[];repaint()}
+  try{
+   const table=standings(await past(week-7,week));
+   if(week!==monday(fireDay()))return;
+   leaders=table.filter(r=>r.total===table[0].total).map(r=>r.id);
+   crownedWeek=week;
+   if(leaders.length)repaint()
+  }catch{retryWeek=Date.now()+60000}
+  finally{if(loadingWeek===week)loadingWeek=-1}
+ };
+ function weekRows(days){
+  const table=standings(days),list=$('rgRows');
+  list.textContent=table.length?'':previous?'Minulý týždeň nikto nebodoval.':'Zatiaľ nikto nebodoval.';
+  for(const row of table){
+   const place=1+table.filter(r=>r.total>row.total).length;
+   const line=E('div','','rgItem');
+   const label=E('b',who(row.id)?.name||'Pútnik');
+   label.append(E('small',row.best.join(' + ')+(place===1&&previous?' · 🏹 Zlatý šíp':''),'weekParts'));
+   line.append(E('span',place+'.'),label,E('strong',row.total+' b.'));
+   if(row.id===uid())line.style.color='#ffce75';
+   list.append(line)
+  }
+ }
+ async function viewWeek(ticket){
+  const today=fireDay(),start=monday(today)-(previous?7:0),end=start+6;
+  $('rgDate').textContent=(previous?'Konečné':'Priebežné')+' · '+dayText(Math.max(firstDay,start))+' – '+dayText(end);
+  if(end<firstDay){$('rgDate').textContent='Pred začiatkom turnajov';$('rgRows').textContent='Prvý turnaj sa začal 2. januára 2027.';return}
+  try{
+   const closed=await past(start,previous?end+1:today);
+   if(ticket!==epoch)return;
+   if(previous){weekRows(closed);return}
+   if(demo){weekRows([...closed,demoBoard(today)]);return}
+   stopBoard=F.onSnapshot(ref(board(today)),s=>{if(ticket===epoch)weekRows([...closed,s.data()])},()=>{$('rgRows').textContent='Poradie sa nepodarilo načítať.'})
+  }catch{if(ticket===epoch)$('rgRows').textContent='Poradie sa nepodarilo načítať. Skús to znova.'}
+ }
  function rows(b){
   const list=$('rgRows');
   list.textContent=b?.ids.length?'':previous?'Včera nikto nebodoval.':'Zatiaľ ani jeden zásah.';
@@ -32,14 +104,19 @@
   }
  }
  function watch(){
-  stopBoard?.();stopBoard=null;
+  const ticket=++epoch;stopBoard?.();stopBoard=null;
   if(!box.open||$('rgRank').hidden)return;
+  $('rangeName').textContent=weekly?'Týždenné poradie':'Denné poradie';
+  $('rankWeek').setAttribute('aria-pressed',weekly);$('rankDay').setAttribute('aria-pressed',!weekly);
+  $('rgToday').textContent=weekly?'Tento týždeň':'Dnes';$('rgYesterday').textContent=weekly?'Minulý týždeň':'Včera';
+  $('weekRule').hidden=!weekly;$('dayRule').hidden=weekly;$('rgPay').hidden=weekly;
   const date=fireDay()-Number(previous),path=board(date);
   $('rgDate').textContent=(previous?'Konečné výsledky':'Priebežné poradie')+' · '+new Date(date*86400000).toLocaleDateString('sk-SK',{timeZone:'UTC'});
   $('rgToday').setAttribute('aria-pressed',!previous);$('rgYesterday').setAttribute('aria-pressed',previous);
   $('rgRows').textContent='Načítavam…';
-  if(date<Math.floor(Date.UTC(2027,0,2)/86400000)){$('rgRows').textContent='Prvý turnaj sa začína 2. 1. 2027 o polnoci.';return}
-  if(demo)rows(memory.get(path)??(previous?{ids:['a','m','t'],scores:{a:29,m:29,t:18}}:null));
+  if(weekly){viewWeek(ticket);return}
+  if(date<firstDay){$('rgRows').textContent='Prvý turnaj sa začína 2. 1. 2027 o polnoci.';return}
+  if(demo)rows(demoBoard(date));
   else stopBoard=F.onSnapshot(ref(path),s=>rows(s.data()),()=>{$('rgRows').textContent='Poradie sa nepodarilo načítať.'})
  }
  async function collect(){
@@ -76,7 +153,7 @@
  function render(){
   const ranking=!$('rgRank').hidden,playing=round&&round.shots.length<3;
   $('rgGold').textContent=(wallet?.gold??'–')+' ✦';
-  $('rangeName').textContent=ranking?'Denné poradie':'Lukostreľba';
+  $('rangeName').textContent=ranking?(weekly?'Týždenné poradie':'Denné poradie'):'Lukostreľba';
   $('toRange').setAttribute('aria-pressed',!ranking);$('toRank').setAttribute('aria-pressed',ranking);
   if(ranking)return;
   $('rgLimit').textContent=!unlocked()?'Prvý turnaj · 2. 1. 2027 o 00.00':'Dnes zostáva '+(3-used(wallet))+' z 3 · '+(wallet?.bowDay===fireDay()?wallet.bowTotal:0)+' b.';
@@ -101,12 +178,14 @@
  }
  $('rgOpen').onclick=$('rgPurse').onclick=$('toRange').onclick=()=>show(false);
 
- $('toRank').onclick=()=>{previous=false;show(true)};
+ $('rankDay').onclick=()=>{previous=false;weekly=false;watch()};
+ $('rankWeek').onclick=()=>{previous=false;weekly=true;watch()};
+ $('toRank').onclick=()=>{previous=false;weekly=false;show(true)};
  $('rgToday').onclick=()=>{previous=false;watch()};
  $('rgYesterday').onclick=()=>{previous=true;watch()};
  $('rgClose').onclick=()=>box.close();
  box.onclose=()=>{drag=null;cancelAnimationFrame(frame);watch()};
- function refreshDay(){collect();if(day!==fireDay()){day=fireDay();market.reset();market.refresh();if(box.open){render();watch()}}}
+ function refreshDay(){collect();window.refreshArchers();if(day!==fireDay()){day=fireDay();market.reset();market.refresh();if(box.open){render();watch()}}}
  setInterval(refreshDay,10000);
  let day=fireDay();
  if(!unlocked())setTimeout(refreshDay,opensAt-Date.now()+30);

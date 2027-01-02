@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101a1c"><meta name="robots" content="noindex"><title>Dračí Sabotéri</title>
 <link rel="stylesheet" href="tabor.css?v=23">
-<link rel="stylesheet" href="strelnica.css?v=4">
+<link rel="stylesheet" href="strelnica.css?v=26">
 <meta name="apple-mobile-web-app-title" content="Dračí Sabotéri">
 <meta name="application-name" content="Dračí Sabotéri">
 <link rel="manifest" href="tabor.webmanifest?v=5">
@@ -35,12 +35,7 @@
  <div class="panel roster"><div class="row"><h3>V tábore</h3><span id="count"></span></div><div id="members"></div></div>
  </aside>
  <div class="panel workspace">
- <button id="nextMeeting" hidden></button><div id="bullet" hidden></div><div id="welcome" hidden>
- <button type="button" id="hideWelcome" aria-label="Skryť úvod">✕</button>
- <strong>Prisadni si, postavu zatiaľ netreba.</strong>
- <p>Chceme hrať? Ak áno, ako a ako často? Napíš, čo od hry čakáš, do záložky <button type="button" class="ideaLink">Nápady<b class="counter" id="needIdeas" hidden></b></button>.</p>
- </div>
- <section id="chat">
+ <button id="nextMeeting" hidden></button><div id="bullet" hidden></div> <section id="chat">
  <div class="row heading"><h2>Rozhovor pri ohni</h2><button id="bell" aria-pressed="false" aria-label="Zvuk nových správ na pozadí" title="Zvuk nových správ na pozadí"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0v4l2 4H3l2-4Z M10 21q2 2 4 0"/><path class="mute" d="M2 2L22 22"/></svg></button><button class="plain" id="older">Staršie správy ↑</button></div>
  <div id="pins"></div><div id="log" tabindex="0" aria-label="História správ"></div>
  <button id="down" hidden>Nové správy ↓</button><div id="typing"></div>
@@ -87,18 +82,14 @@
  <section id="people" hidden><h2>Priatelia</h2><p>Ťukni na podobizeň a otvor kartu hráča. Bodka označuje aktivitu v posledných dvoch minútach.</p><div id="team"></div><details id="journal" class="grimoire"><summary>História pokladnice</summary><div class="leaf"><div id="entries"></div><button id="past">Staršie zásahy</button></div></details></section>
  <section id="profile" hidden><h2>Profil hráča</h2>
  <p>Tu si nastavíš svoju podobizeň pri ohni. Hernú postavu zatiaľ nepotrebuješ.</p><div id="account"></div>
-<details class="grimoire" id="loyalty"><summary>Vernosť ohňu <span id="currentRun"></span></summary>
-<div class="leaf"><div id="rewardTrack"></div><p id="runRecord"></p><p id="rewardInfo" role="status">Kontrolujem dnešnú odmenu…</p>
-<p>Každý siedmy deň otvoríš truhlicu so 7 až 10 zlatkami. Po vynechaní dňa začneš od jednotky. Rekord aj získané odznaky ti zostanú.</p>
-<p>Keď sme pri ohni všetci piati naraz, každý dostane 5 zlatiek navyše. Raz za deň podľa slovenského času.</p><p id="groupInfo"></p></div></details>
-<details class="grimoire" id="gear"><summary>🎒 Moja výbava <span id="gearCount"></span></summary>
+<details class="grimoire" id="gear"><summary>Výbava a podobizeň <span id="gearCount"></span></summary>
 <div class="leaf">
  <div id="gearPreview"><span id="gearFace"></span><div><strong id="gearName"></strong><small id="gearTitle"></small></div><span class="rgItem" id="gearDie"></span></div>
  <p id="gearHint"></p><div id="gearList"></div>
- <p role="status" id="gearStatus"></p><button id="gearShop" type="button" aria-haspopup="dialog">Navštíviť obchodníka</button>
+ <p role="status" id="gearStatus"></p><details class="grimoire" id="appearance"><summary>Moja podobizeň</summary>
+<div class="leaf"><p>Vyber si obrázok. Kúpené portréty nájdeš na začiatku galérie.</p><div id="faces"></div></div></details>
+<button id="gearShop" type="button" aria-haspopup="dialog">Navštíviť obchodníka</button>
 </div></details>
-<details class="grimoire" id="appearance"><summary>Moja podobizeň</summary>
-<div class="leaf"><p>Ťuknutím si vyber portrét. Titul ti môže zmeniť Strážca ohňa.</p><div id="faces"></div></div></details>
 <details class="grimoire" id="lifeSettings"><summary>Môj mešec <span id="wealth"></span></summary><div class="leaf">
 <div class="huntStats"><div><strong id="earned">–</strong> Zlatky</div><div><strong id="caughtCount">–</strong> Úlovky</div></div>
 <div class="rgBar"><button id="rgPurse">🏹 Lukostreľba</button><button id="rgMerchant">Potulný obchodník</button></div>
@@ -111,8 +102,14 @@
 </details>
 <p class="clue">Les je iný za svitania, iný za búrky. A keď sa pri ohni zídeme všetci piati, možno zahliadneme niečo vzácne.</p>
 </div></details>
+<details class="grimoire" id="progressLog"><summary id="progressHeading">Moje úspechy a kronika</summary><div class="leaf">
+<details class="grimoire" id="loyalty"><summary>Vernosť ohňu <span id="currentRun"></span></summary>
+<div class="leaf"><div id="rewardTrack"></div><p id="runRecord"></p><p id="rewardInfo" role="status">Kontrolujem dnešnú odmenu…</p>
+<p>Každý siedmy deň otvoríš truhlicu so 7 až 10 zlatkami. Po vynechaní dňa začneš od jednotky. Rekord aj získané odznaky ti zostanú.</p>
+<p>Keď sme pri ohni všetci piati naraz, každý dostane 5 zlatiek navyše. Raz za deň podľa slovenského času.</p><p id="groupInfo"></p></div></details>
 <details class="grimoire"><summary>Kronika lovcov <span id="species"></span></summary><div id="atlas"></div><p id="oldCatches" hidden>Staršie úlovky sú v celkovom počte. Zo starej kroniky sa zachoval iba posledný druh.</p></details>
 <details class="grimoire"><summary id="medalHeading">Tajné úspechy <span id="medals"></span></summary><div class="leaf"><label for="badgeChoice">Odznak pri mene</label><select id="badgeChoice"><option value="">Bez odznaku</option></select><p id="badgeHint">Po prvom úspechu si môžeš vybrať jeho znak.</p></div><div id="honours"></div></details>
+</div></details>
 <details class="grimoire" id="prefs"><summary>Nastavenia</summary><div class="leaf">
 <label><input id="eventsOn" type="checkbox" checked> Lov návštevníkov a drakov</label>
 <label><input id="ambientOn" type="checkbox" checked> Atmosféra lesa a ohňostroje</label>
@@ -141,6 +138,9 @@
 <p>Pri správe uvidí družina, komu sa zobrazila aspoň na sekundu. Po úprave sa počíta nové znenie.</p></div>
 </div></details>
 <details class="grimoire" id="updates"><summary>Čo je nové</summary><div class="leaf">
+<h3>Týždenný turnaj</h3><p>V Strelnici otvor Poradie → Týždeň. Do výsledku sa rátajú tri najlepšie dni. Víťaz bude ďalší týždeň nosiť titul Zlatý šíp.</p>
+<h3>2. január 2027 · Portréty a kocky</h3>
+<p>U obchodníka si ťuknutím na portrét alebo kocku otvoríš väčší náhľad. Kúpené portréty sú v časti Moja podobizeň. Vzhľad kociek si zmeníš v časti Výbava a podobizeň.</p>
 <h3>1. január 2027 · Správy od ohňa</h3>
 <p>Diskutuj pod nápadmi. Červené počítadlá ukážu neprečítané novinky aj návrhy, na ktoré si ešte neodpovedal. V Nastaveniach si vyber, čo má prísť na telefón.</p>
 <h3>1. január · Plánovač a vernosť</h3>
@@ -167,11 +167,11 @@
  </div></details>
 <details class="grimoire"><summary>Kráľovská pokladnica</summary><div class="leaf">
 <form id="treasure">
-<label>Komu<select id="recipient"></select></label>
+<label>Komu<select id="recipient" required></select></label>
 <div class="split"><label>Zásah<select id="direction"><option value="1">Pridať</option><option value="-1">Odobrať</option></select></label>
 <label>Zlatky na osobu<input type="number" id="sum" min="1" max="1000" required step="1" value="10"></label></div>
-<label>Verejný dôvod<input id="reason" maxlength="120" required placeholder="Za záchranu družiny"></label>
-<p>Celá družina uvidí záznam v histórii a oznam v chate. Hromadný dar dostane každý vrátane teba.</p>
+<label>Dôvod pre družinu<input id="reason" maxlength="120" required placeholder="Za záchranu družiny"></label>
+<p>Celá družina uvidí záznam v histórii a oznam v chate. Celá družina zahŕňa aj teba pri dare aj odpočte.</p>
 <button class="gold">Skontrolovať a potvrdiť</button></form>
 <button id="goLedger">História zásahov ↗</button>
 </div></details>
@@ -207,7 +207,7 @@
 <button id="rollDie" class="gold">Hodiť D20</button></dialog>
 <dialog id="emojiPicker" aria-labelledby="emojiTitle"><div class="row"><h3 id="emojiTitle"></h3><button type="button" id="emojiClose" aria-label="Zavrieť">✕</button></div><div id="emojiList"></div></dialog>
 <dialog id="rangeBox" aria-labelledby="rangeName">
- <div class="rgHead"><div><small>ŠTIAVNICKÉ LESY</small><h2 id="rangeName">Lukostreľba</h2></div><button id="rgClose" aria-label="Zavrieť">✕</button></div>
+ <div class="rgHead"><div><small>LÚKA ZA TÁBOROM</small><h2 id="rangeName">Lukostreľba</h2></div><button id="rgClose" aria-label="Zavrieť">✕</button></div>
  <div class="rgBar"><button id="toRange">Strelnica</button><button id="toRank">Poradie</button><strong id="rgGold"></strong></div>
  <section id="rgField">
   <div class="rgInfo"><span id="rgLimit"></span><span id="rgWind"></span></div>
@@ -218,18 +218,20 @@
   <p class="rgNote">Podrž scénu, ťahaním posuň mieridlo a pusť. Mier proti vetru. Každý 1 m/s vychýli šíp o jednu rysku. Na klávesnici použi šípky a medzerník.</p>
   <p class="rgNote">Tri šípy za kolo · od stredu 5, 3, 2 alebo 1 bod. Body z troch kôl sa sčítajú do denného poradia. Pokus sa počíta od štartu. Dokonči ho pred polnocou bez obnovenia stránky. Tréning je neobmedzený a bez odmeny.</p>
  </section>
- <section id="rgRank" hidden><div class="rgBar"><button id="rgToday">Dnes</button><button id="rgYesterday">Včera</button></div><p id="rgDate"></p><div id="rgRows"></div><p id="rgPay" role="status"></p><p class="rgNote">O polnoci slovenského času sa poradie uzavrie. Za 1. až 5. miesto získaš 10, 7, 5, 3 alebo 2 ✦. Potrebuješ aspoň bod. Remíza znamená rovnakú odmenu, po dvoch prvých nasleduje tretí. Zlatky sa pripíšu pri ďalšej návšteve ohniska.</p></section>
+ <section id="rgRank" hidden><div class="rgBar" id="rankPeriods"><button id="rankDay">Deň</button><button id="rankWeek">Týždeň</button></div><div class="rgBar"><button id="rgToday">Dnes</button><button id="rgYesterday">Včera</button></div><p id="rgDate"></p><div id="rgRows"></div><p id="rgPay" role="status"></p><p class="rgNote" id="weekRule" hidden>Rátajú sa tri najlepšie denné súčty od pondelka do nedele. O polnoci z nedele na pondelok získa víťaz na týždeň titul Zlatý šíp. Pri remíze ho získajú všetci na prvom mieste. Zlatky sa udeľujú iba za denné poradie.</p><p class="rgNote" id="dayRule">O polnoci slovenského času sa poradie uzavrie. Za 1. až 5. miesto získaš 10, 7, 5, 3 alebo 2 ✦. Potrebuješ aspoň bod. Remíza znamená rovnakú odmenu, po dvoch prvých nasleduje tretí. Zlatky sa pripíšu pri ďalšej návšteve ohniska.</p></section>
  </dialog>
 <dialog id="shopBox" aria-labelledby="shopTitle">
- <div class="rgHead"><div><small>TRH PRI OHNI</small><h2 id="shopTitle">Potulný obchodník</h2></div><strong id="shopGold"></strong><button id="shopClose" aria-label="Zavrieť">✕</button></div>
+ <div id="shopHead" class="rgHead"><div><small>TRH PRI OHNI</small><h2 id="shopTitle">Potulný obchodník</h2></div><strong id="shopGold"></strong><button id="shopClose" aria-label="Zavrieť">✕</button></div>
  <section id="rgStore">
  <button id="testMarket" hidden></button>
   <div id="mkHero"><span id="mkAvatar"></span><div><strong id="mkName"></strong><small id="mkTitle"></small></div></div>
   <p id="rgVisit"></p>
   <div id="mkTabs" class="rgBar"><button id="mkSale">Ponuka</button><button id="mkBag">Moje veci</button><button id="mkAll">Katalóg</button></div>
-  <select id="mkType" aria-label="Druh tovaru"></select>
-  <p id="rgReceipt" role="status"></p><div id="rgItems"></div>
+  <div id="shopFilter"><select id="mkType" aria-label="Druh tovaru"></select><button id="shopTop" type="button" aria-label="Späť na začiatok obchodu">↑</button></div>
+  <div id="qualityFilter"><label for="mkRarity">Vzácnosť</label><select id="mkRarity"><option value="">Všetky</option><option value="0">Bežné</option><option value="1">Vzácne</option><option value="2">Epické</option><option value="3">Legendárne</option></select></div>
+  <p class="rgNote">Ťukni na obrázok portrétu alebo kocky pre väčší náhľad.</p><p id="rgReceipt" role="status"></p><div id="rgItems"></div>
   <p class="rgNote">Kúpené veci môžeš meniť kedykoľvek. Kocky vidíš pri vlastnom hode, ostatné ozdoby vidí aj partia. Kúzla sa použijú ihneď a účinkujú minútu. Naraz môže pôsobiť len jedno.</p>
  </section>
 </dialog>
-<script src="pocasie.js?v=11"></script><script src="ohen.js?v=5"></script><script src="zvuk.js?v=6"></script><script src="spojenie.js?v=8"></script><script src="push-config.js?v=1"></script><script src="push.js?v=2"></script><script src="napady.js?v=3"></script><script src="zivot.js?v=2"></script><script src="navstevy.js?v=2"></script><script src="kronika.js?v=4"></script><script src="lov.js?v=7"></script><script src="kocky.js?v=2"></script><script src="strazca.js?v=1"></script><script src="vernost.js?v=1"></script><script src="planovac.js?v=2"></script><script src="obchod.js?v=4"></script><script src="strelnica.js?v=4"></script><script src="tabor.js?v=22"></script></body></html>
+<dialog id="waresPreview" aria-labelledby="waresTitle"><div class="rgHead"><h2 id="waresTitle"></h2><button id="waresClose" aria-label="Zavrieť náhľad">✕</button></div><div id="waresArt"></div><p id="waresInfo"></p></dialog>
+<script src="pocasie.js?v=11"></script><script src="ohen.js?v=5"></script><script src="zvuk.js?v=6"></script><script src="spojenie.js?v=8"></script><script src="push-config.js?v=1"></script><script src="push.js?v=2"></script><script src="napady.js?v=3"></script><script src="zivot.js?v=2"></script><script src="navstevy.js?v=2"></script><script src="kronika.js?v=4"></script><script src="lov.js?v=7"></script><script src="kocky.js?v=25"></script><script src="strazca.js?v=25"></script><script src="vernost.js?v=1"></script><script src="planovac.js?v=2"></script><script src="obchod.js?v=26"></script><script src="strelnica.js?v=26"></script><script src="tabor.js?v=26"></script></body></html>

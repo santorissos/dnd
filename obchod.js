@@ -101,7 +101,7 @@ const campGoods={
  },
  "sea": {
   "type": "frame",
-  "name": "Hlbiny tajchu",
+  "name": "Hlbiny mesačného jazera",
   "price": 95,
   "week": 2,
   "art": [
@@ -170,7 +170,7 @@ const campGoods={
  },
  "sky": {
   "type": "ink",
-  "name": "Obloha nad Sitnom",
+  "name": "Obloha nad táborom",
   "price": 85,
   "week": 2,
   "art": [
@@ -197,7 +197,7 @@ const campGoods={
  },
  "ghost": {
   "type": "epithet",
-  "name": "Duch Sitna",
+  "name": "Duch prastarého lesa",
   "price": 130,
   "week": 0,
   "art": [
@@ -233,7 +233,7 @@ const campGoods={
  },
  "mist": {
   "type": "epithet",
-  "name": "Tieň nad tajchom",
+  "name": "Tieň nad jazerom",
   "price": 130,
   "week": 2,
   "art": [
@@ -311,7 +311,8 @@ const campGoods={
   "art": [
    "34",
    "354"
-  ]
+  ],
+  "motif": "ember"
  },
  "ice": {
   "type": "dice",
@@ -321,7 +322,8 @@ const campGoods={
   "art": [
    "185",
    "230"
-  ]
+  ],
+  "motif": "ice"
  },
  "amethyst": {
   "type": "dice",
@@ -331,7 +333,8 @@ const campGoods={
   "art": [
    "302",
    "253"
-  ]
+  ],
+  "motif": "amethyst"
  },
  "powder": {
   "type": "effect",
@@ -386,7 +389,7 @@ const campGoods={
  },
  "copper": {
   "type": "frame",
-  "name": "Štiavnická meď",
+  "name": "Dračia meď",
   "price": 120,
   "week": 1,
   "art": [
@@ -468,7 +471,8 @@ const campGoods={
   "art": [
    100,
    162
-  ]
+  ],
+  "motif": "moss"
  },
  "ruby": {
   "type": "dice",
@@ -478,21 +482,104 @@ const campGoods={
   "art": [
    351,
    318
-  ]
+  ],
+  "motif": "ruby"
  },
  "honey": {
   "type": "dice",
-  "name": "Banský jantár",
+  "name": "Slnečný jantár",
   "price": 135,
   "week": -1,
   "art": [
    51,
    26
+  ],
+  "motif": "honey"
+ },
+ "hart": {
+  "type": "likeness",
+  "name": "Strážca hvozdu",
+  "price": 135,
+  "week": 0,
+  "art": [
+   0
+  ]
+ },
+ "sunPriest": {
+  "type": "likeness",
+  "name": "Kňažka úsvitu",
+  "price": 160,
+  "week": 1,
+  "art": [
+   1
+  ]
+ },
+ "panda": {
+  "type": "likeness",
+  "name": "Panda korzárka",
+  "price": 125,
+  "week": 2,
+  "art": [
+   2
+  ]
+ },
+ "crowKnight": {
+  "type": "likeness",
+  "name": "Havraní rytier",
+  "price": 175,
+  "week": 0,
+  "art": [
+   3
+  ]
+ },
+ "violet": {
+  "type": "likeness",
+  "name": "Alchymistka chaosu",
+  "price": 140,
+  "week": 1,
+  "art": [
+   4
+  ]
+ },
+ "scholar": {
+  "type": "likeness",
+  "name": "Soví archivár",
+  "price": 110,
+  "week": 2,
+  "art": [
+   5
+  ]
+ },
+ "smith": {
+  "type": "likeness",
+  "name": "Kováčka iskier",
+  "price": 120,
+  "week": 0,
+  "art": [
+   6
+  ]
+ },
+ "salamander": {
+  "type": "likeness",
+  "name": "Ohnivý nezbedník",
+  "price": 190,
+  "week": 1,
+  "art": [
+   7
+  ]
+ },
+ "ranger": {
+  "type": "likeness",
+  "name": "Púštny pútnik",
+  "price": 150,
+  "week": 2,
+  "art": [
+   8
   ]
  }
 };
 const market=(()=>{
- const types={all:'Všetky druhy',frame:'Rámiky',ink:'Farby mena',epithet:'Tituly',pet:'Spoločníci',dice:'Kocky',effect:'Kúzla na jedno použitie'};
+ const types={all:'Všetky druhy',likeness:'Portréty',frame:'Rámiky',ink:'Farby mena',epithet:'Tituly',pet:'Spoločníci',dice:'Kocky',effect:'Kúzla na jedno použitie'};
  let demoWeek=0;
  const storeDay=()=>demo&&demoWeek?fireDay()+((1-fireDay()%7+7)%7)+(demoWeek-1)*7:fireDay();
  const turn=d=>Math.floor((d+3)/7)%3;
@@ -517,18 +604,57 @@ const market=(()=>{
  }
  function portrait(p){
   const frog=active==='frog'&&p.id===fest?.by;
-  return frame(face(frog?'🐸':p.avatar),slot(p,'frame'))
+  return frame(face(frog?'🐸':slot(p,'likeness')?p.likeness:p.avatar),slot(p,'frame'))
  }
  function name(el,p){
   const ink=slot(p,'ink'),pet=slot(p,'pet');
+  const trophy=window.archerTitle?.(p?.id);
+  if(trophy&&!el.id){const mark=E('span',' 🏹','weeklyWinner');mark.title=trophy;mark.setAttribute('aria-label',trophy);el.append(mark)}
   if(ink)el.style.color=ink.art[0];
   if(pet){const icon=E('span',' '+pet.art[0],'mkPet');icon.title=pet.name;el.append(icon)}
  }
- const title=p=>[p?.title,slot(p,'epithet')?.name].filter(Boolean).join(' · ');
+ const title=p=>[p?.title,slot(p,'epithet')?.name,window.archerTitle?.(p?.id)].filter(Boolean).join(' · ');
+ const rarities=['Bežné','Vzácne','Epické','Legendárne'];
+ const rarity=g=>g.price>=250?3:g.price>=135?2:g.price>=75||g.week>=0?1:0;
+ const keyOf=g=>Object.keys(campGoods).find(k=>campGoods[k]===g);
+ function paintGallery(){
+  if(!me)return;
+  const paid=Object.keys(campGoods).filter(k=>campGoods[k].type==='likeness'&&own(wallet,k));
+  const signature=JSON.stringify([paid,me.avatar,me.likeness]);
+  if($('faces').dataset.version===signature)return;
+  $('faces').dataset.version=signature;
+  clear('faces',...[...paid,...gallery].map(pic=>{
+   const purchased=paid.includes(pic),label=campGoods[pic]?.name||newFaces[faceKeys.indexOf(pic)]||portraits[pic]||pic;
+   const b=btn('',async()=>{
+    if(saving||b.getAttribute('aria-pressed')==='true')return;
+    saving=true;
+    try{
+     if(purchased)await apply(pic,campGoods[pic],true,false);
+     else await put('party/'+uid(),{avatar:pic,likeness:''},true);
+     $('gearStatus').textContent='Portrét · '+label
+    }catch(e){fail(e)}finally{saving=false;show(wallet)}
+   });
+   b.title=label;b.append(face(pic));b.setAttribute('aria-label',label);
+   b.setAttribute('aria-pressed',String((me.likeness||me.avatar)===pic));return b
+  }))
+ }
+ function inspect(g){
+  $('waresTitle').textContent=g.name+' · '+rarities[rarity(g)];
+  if(g.type==='likeness'){
+   clear('waresArt',frame(sample(g),slot(me,'frame')));
+   $('waresInfo').textContent='Takto bude vyzerať portrét s tvojím aktuálnym rámikom.'
+  }else{
+   const c=E('canvas');c.width=640;c.height=420;
+   clear('waresArt',c);dice3D.paint(dice3D.shape(20,20),1,c,g.art,g.motif);
+   $('waresInfo').textContent='Ukážka D20 · Motív sa zobrazí na všetkých tvojich kockách.'
+  }
+  $('waresPreview').showModal()
+ }
  function sample(g){
-  if(g.type==='frame')return frame(face(me.avatar),g);
+  if(g.type==='likeness')return face(keyOf(g));
+  if(g.type==='frame')return frame(face(me.likeness||me.avatar),g);
   if(g.type==='dice'){
-   const i=E('i','20');i.style.setProperty('--light','hsl('+g.art[0]+' 72% 55%)');i.style.setProperty('--dark','hsl('+g.art[1]+' 70% 20%)');return i
+   const i=E('i',g.motif?'':'20');if(g.motif)i.append(dice3D.emblem(g.motif));i.style.setProperty('--light','hsl('+g.art[0]+' 72% 55%)');i.style.setProperty('--dark','hsl('+g.art[1]+' 70% 20%)');return i
   }
   const glyph=E('span',g.type==='ink'?'Aa':g.art[0],'mkGlyph');
   if(g.type==='ink')glyph.style.color=g.art[0];return glyph
@@ -568,6 +694,9 @@ const market=(()=>{
   }
  }
  function initGear(){
+  $('waresClose').onclick=()=>$('waresPreview').close();
+
+
   for(const [type,[label]] of Object.entries(gearSlots)){
    const field=E('label',label),select=E('select');
    select.id='gear-'+type;field.append(select);$('gearList').append(field);
@@ -588,24 +717,26 @@ const market=(()=>{
   gear()
  }
  function show(w){
-  wallet=w;gear();
+  wallet=w;gear();paintGallery();
   if(!$('shopBox').open||$('rgStore').hidden||!me)return;
   $('shopGold').textContent=(wallet?.gold??'–')+' ✦';
   preview();
   const day=storeDay(),weekend=open(day),filter=$('mkType').value||'all';
-  const lines=['Z hmly nad tajchmi','Z dračej vyhne','Z hlbín Sitna'];
+  const lines=['Z hmlistého lesa','Z dračej vyhne','Z podzemnej ríše'];
   $('rgVisit').textContent=page==='Bag'?'Vybav sa aj cez týždeň. V každej kategórii môžeš nosiť jednu vec.':page==='All'?'Celý sortiment · pri nedostupnom tovare je najbližší dátum predaja.':
     (weekend?'Otvorené do nedeľnej polnoci':'Predaj od '+next({week:-1},day))+' · '+lines[turn(day)];
   for(const id of ['Sale','Bag','All'])$('mk'+id).setAttribute('aria-pressed',page===id);
   const list=$('rgItems');list.replaceChildren();
   for(const type of Object.keys(types)){
    if(filter!=='all'&&filter!==type)continue;
-   const group=Object.entries(campGoods).filter(([k,g])=>g.type===type&&(page==='All'||(page==='Bag'?own(w,k):offered(g,day))));
+   const group=Object.entries(campGoods).filter(([k,g])=>g.type===type&&($('mkRarity').value===''||String(rarity(g))===$('mkRarity').value)&&(page==='All'||(page==='Bag'?own(w,k):offered(g,day))));
    if(!group.length)continue;
    list.append(E('h3',types[type]));
    for(const [k,g] of group.sort((a,b)=>a[1].price-b[1].price)){
     const row=E('div','','rgItem'),label=E('b',g.name),b=E('button'),have=own(w,k),on=current(me,w,type)===k;
     row.dataset.key=k;
+    const grade=rarity(g);
+    label.append(E('span',rarities[grade],'grade grade'+grade));
     const available=weekend&&offered(g,day),effect=type==='effect',yes=chosen===k;
     let hint=effect?g.art[1]:g.week<0?'Každý víkend':lines[g.week];
     if(!have&&!available)hint+=' · od '+next(g,day);
@@ -619,7 +750,7 @@ const market=(()=>{
      if(!have&&!yes){
       chosen=k;show(wallet);
       const target=list.querySelector('[data-key="'+k+'"]');
-      target.querySelector('button').focus({preventScroll:true});return
+      target.querySelector('.shopAction').focus({preventScroll:true});return
      }
      saving=true;chosen='';show(wallet);
      try{
@@ -629,7 +760,12 @@ const market=(()=>{
      }catch(e){$('rgReceipt').textContent=err(e)}
      finally{saving=false;show(wallet);if($('rgReceipt').textContent)$('rgReceipt').scrollIntoView({block:'nearest'})}
     };
-    row.append(sample(g),label,b);
+    const icon=sample(g);
+    if(g.type==='likeness'||g.type==='dice'){
+     const zoom=E('button','','shopZoom');zoom.setAttribute('aria-label','Náhľad · '+g.name);
+     zoom.append(icon);zoom.onclick=()=>inspect(g);row.append(zoom)
+    }else row.append(icon);
+    b.className='shopAction';row.append(label,b);
     if(yes){
      const cancel=E('button','Zrušiť');cancel.onclick=()=>{reset();show(wallet)};
      row.append(cancel)
@@ -637,7 +773,7 @@ const market=(()=>{
     list.append(row)
    }
   }
-  if(!list.children.length)list.append(E('p',page==='Bag'?'V tejto časti mešca zatiaľ nič nemáš.':'Tento víkend tu nič nie je. Skús katalóg.'))
+  if(!list.children.length)list.append(E('p',$('mkRarity').value!==''?'Tomuto výberu nič nezodpovedá. Skús inú vzácnosť.':page==='Bag'?'V tejto časti mešca zatiaľ nič nemáš.':'Tento víkend tu nič nie je. Skús katalóg.'))
  }
  async function apply(k,g,have,on){
   const path='purses/'+uid(),profile='party/'+uid(),fx='fest/fire';
@@ -686,8 +822,10 @@ const market=(()=>{
  function init(){
   initGear();
   const shop=$('shopBox');
+  $('shopTop').onclick=()=>{shop.scrollTop=0};
+  new ResizeObserver(()=>shop.style.setProperty('--head',$('shopHead').offsetHeight+'px')).observe($('shopHead'));
   $('rgMerchant').onclick=$('toShop').onclick=()=>{
-   reset();page='Sale';$('mkType').value='all';shop.showModal();show(wallet);shop.scrollTop=0
+   reset();page='Sale';$('mkType').value='all';$('mkRarity').value='';shop.showModal();show(wallet);shop.scrollTop=0
   };
   $('shopClose').onclick=()=>shop.close();
   if(demo){
@@ -703,10 +841,10 @@ const market=(()=>{
   const sign=E('div','','mkCheers');sign.id='mkCheers';sign.hidden=true;sign.setAttribute('role','status');
   document.querySelector('#app .painting .scene').append(sign);
   for(const [k,v] of Object.entries(types))$('mkType').add(new Option(v,k));
-  $('mkType').onchange=()=>{reset();show(wallet)};
+  $('mkRarity').onchange=$('mkType').onchange=()=>{reset();show(wallet)};
   for(const id of ['Sale','Bag','All'])$('mk'+id).onclick=()=>{page=id;reset();show(wallet)};
   if(!demo)F.onSnapshot(ref('fest/fire'),s=>{if(!s.metadata.hasPendingWrites){fest=s.data();tick()}},()=>{fest=null;tick()});
   setInterval(tick,1000)
  }
- return {face:portrait,name,title,init,show,reset,refresh:()=>show(wallet)}
+ return {gallery:paintGallery,face:portrait,name,title,init,show,reset,refresh:()=>show(wallet)}
 })();

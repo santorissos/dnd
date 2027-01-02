@@ -15,8 +15,8 @@ function overview(){
  const select=$('recipient'),value=select.value;
  if(select.dataset.list!==JSON.stringify(party.map(p=>[p.id,p.name]))){
   select.dataset.list=JSON.stringify(party.map(p=>[p.id,p.name]));
-  select.replaceChildren(new Option('Celá družina','*'),...party.filter(p=>p.id!==uid()).map(p=>new Option(p.name,p.id)));
-  if(value&&who(value))select.value=value
+  select.replaceChildren(new Option('Vyber príjemcu',''),new Option('Celá družina (vrátane mňa)','*'),...party.map(p=>new Option(p.name+(p.id===uid()?' (ja)':''),p.id)));
+  if(value==="*"||who(value))select.value=value
  }
  for(const el of document.querySelectorAll('[data-seen]')){
   const id=el.dataset.seen,p=presence.find(x=>x.id===id);
@@ -74,7 +74,7 @@ async function journal(more=false){
 }
 async function transfer(){
  const target=$('recipient').value,amount=Number($('sum').value)*Number($('direction').value),reason=$('reason').value.trim();
- const players=target==='*'?[...party]:party.filter(p=>p.id===target&&p.id!==uid());
+ const players=target==='*'?[...party]:party.filter(p=>p.id===target);
  if(!players.length||!Number.isInteger(amount)||!amount||Math.abs(amount)>1000||!reason)throw Error('Skontroluj príjemcu, sumu a dôvod.');
  const text=(amount>0?'Dar':'Odpočet')+' · '+players.map(p=>p.name).join(', ')+' · '+(amount>0?'+':'')+amount+' zlatiek na osobu · '+reason;
  if(!confirm(text+'\nZapísať do histórie a oznámiť v chate?'))return;
@@ -101,7 +101,7 @@ async function transfer(){
  }
  if(demo){await run();notify();window.demoWallet?.(memory.get('purses/'+uid()))}
  else await F.runTransaction(db,run);
- $('reason').value='';toast('Pokladnica je zapísaná v histórii.');if($('journal').open)journal().catch(fail)
+ $('recipient').value='';$('reason').value='';toast('Pokladnica je zapísaná v histórii.');if($('journal').open)journal().catch(fail)
 }
 function worldBoard(rows){
  world=Object.fromEntries(rows.map(row=>[row.id,row]));worldTick()

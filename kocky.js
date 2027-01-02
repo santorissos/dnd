@@ -47,8 +47,22 @@ const dice3D=(()=>{
   const f=arr[result-1],z=f.norm,y=unit(sub(f.pts[0],f.center)),x=cross(y,z);
   return arr.map((face,i)=>({num:i+1,pts:face.pts.map(p=>turn(p,[x,y,z])),norm:turn(face.norm,[x,y,z]),center:turn(face.center,[x,y,z])}))
  }
- function paint(faces,t){
-  const canvas=$('diceCanvas'),ctx=canvas.getContext('2d');
+ // The same engraved illustrations are used for inventory and rolling dice.
+ const marks={
+  ember:'M12 1C13 6 6 8 8 13Q5 12 5 8C-1 16 6 23 12 23C22 23 24 11 16 6Q17 10 14 12C16 7 15 4 12 1ZM12 14Q6 21 12 22Q18 20 12 14Z',
+  ice:'M11 1H13V5L16 3L17 5L13 8V10L15 9L16 5L18 5L18 8L22 6L23 8L19 10L22 11L21 13L16 11L14 12L16 14L21 13L22 15L19 16L23 18L22 20L18 18V21H16L15 17L13 15V23H11V15L9 17L8 21H6V18L2 20L1 18L5 16L2 15L3 13L8 14L10 12L8 11L3 13L2 11L5 10L1 8L2 6L6 8V5H8L9 9L11 10V8L7 5L8 3L11 5Z',
+  amethyst:'M12 1L18 6L16 18L12 23L7 17L6 6ZM12 3L8 7L11 9L16 6ZM12 11V20L14.5 17L16 8ZM1 9L5 11L7 19L3 17ZM23 8L19 11L17 20L22 16Z',
+  moss:'M22 1Q22 21 8 20L3 24L1 22L5 17Q1 8 12 5Q19 4 22 1ZM6 18Q10 10 19 6L12 13L17 12L11 15Z',
+  ruby:'M12 22L2 12C-3 5 6-2 12 6C18-2 27 5 22 12ZM4 10L9 14L7 8ZM9 8L12 17L15 8ZM17 8L15 14L20 10Z',
+  honey:'M9 7L12 4L15 7L16 10C25 1 27 16 17 14L15 19L12 23L9 19L7 14C-3 16-1 1 8 10ZM9 11L9 13H15V11ZM9 15L10 17H14L15 15ZM10 5L7 1L9 1L12 4L15 1L17 1L14 5Z'
+ };
+ const engravings=Object.fromEntries(Object.entries(marks).map(([k,d])=>[k,new Path2D(d)]));
+ function emblem(k){
+  const c=document.createElement('canvas');c.width=96;c.height=96;
+  const b=c.getContext('2d');b.scale(4,4);b.fillStyle='#ffedbe';b.fill(engravings[k],'evenodd');return c
+ }
+ function paint(faces,t,canvas=$('diceCanvas'),hues=window.dieHues,motif=window.dieMotif){
+  const ctx=canvas.getContext('2d');
   ctx.clearRect(0,0,640,420);
   const a=PI*4*(1-t)**2,b=PI*3*(1-t)**2,c=PI*1.25*(1-t)**2;
   const bounce=Math.abs(sin(PI*3*t))*(1-t)**1.55;
@@ -69,16 +83,25 @@ const dice3D=(()=>{
    ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();
    const light=dot(norm,[-.35,.55,.72]);
    const gradient=ctx.createLinearGradient(x-60,y-80,x+50,y+80);
-   gradient.addColorStop(0,`hsl(${window.dieHues?.[0]??173} 62% `+(27+light*25)+'%)');
-   gradient.addColorStop(1,`hsl(${window.dieHues?.[1]??200} 70% `+(12+light*13)+'%)');
+   gradient.addColorStop(0,`hsl(${hues?.[0]??173} 62% `+(27+light*25)+'%)');
+   gradient.addColorStop(1,`hsl(${hues?.[1]??200} 70% `+(12+light*13)+'%)');
    ctx.fillStyle=gradient;ctx.fill();ctx.strokeStyle='#edba68';ctx.lineJoin='round';ctx.lineWidth=4;ctx.stroke();
    if(facing<.12)continue;
    const radius=Math.min(...pts.map(p=>Math.hypot(p[0]-x,p[1]-y)));
    ctx.save();ctx.clip();ctx.translate(x,y);ctx.scale(Math.min(1,facing*1.7),1);
-   ctx.font='bold '+Math.min(96,radius*.84)+'px Georgia, serif';ctx.fillStyle='#ffedbe';ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='#12212b';ctx.shadowBlur=6;ctx.fillText(face.num,0,1);ctx.restore()
+   const mark=engravings[motif];
+   const room=Math.min(...pts.map(([px,py],i)=>{
+    const [qx,qy]=pts[(i+1)%pts.length];
+    return Math.abs((qx-px)*(y-py)-(qy-py)*(x-px))/Math.max(1,Math.hypot(qx-px,qy-py))
+   }));
+   if(mark){
+    ctx.save();ctx.translate(0,-room*.48);ctx.scale(room*.026,room*.026);ctx.translate(-12,-12);
+    ctx.fillStyle='#ffe3a2';ctx.shadowColor='#170f1d';ctx.shadowBlur=4;ctx.fill(mark,'evenodd');ctx.restore()
+   }
+   ctx.font='bold '+(mark?Math.min(86,room*(face.num>9?.89:1.04)):Math.min(96,radius*.84))+'px Georgia, serif';ctx.fillStyle='#ffedbe';ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='#12212b';ctx.shadowBlur=6;ctx.fillText(face.num,0,mark?room*.34:1);ctx.restore()
   }
  }
- return {shape,paint}
+ return {shape,paint,emblem}
 })();
 function initDice(){
  const dialog=$('diceBox'),roll=$('rollDie'),info=$('rollInfo');

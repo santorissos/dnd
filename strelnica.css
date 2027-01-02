@@ -78,3 +78,38 @@
 #gearStatus{color:#c3dfc5}
 #gearShop{width:100%;color:#ffdc94}
 @media(max-width:420px){#gearPreview{grid-template-columns:46px minmax(0,1fr) 36px;padding:15px 9px;gap:10px}#gearFace .face{width:44px;height:44px;font-size:23px}#gearName{font-size:17px}#gearDie i{width:36px;height:40px}}
+.face.tile.shopPortrait,#portraitArt .face.tile.shopPortrait{background-image:url("tvare-trh.webp");background-size:300% 300%}
+#rgItems .shopZoom{display:grid;place-items:center;min-width:52px;padding:3px;border:0;background:transparent;cursor:zoom-in}
+#rgItems .shopZoom:hover{background:#ffdf9725}
+#rgItems .shopPortrait{width:53px;height:53px}
+.rgItem i canvas{width:68%;height:auto;filter:drop-shadow(0 1px 2px #271804)}
+#waresPreview{width:min(450px,94vw);margin:auto;padding:18px;border:1px solid #b98f54;border-radius:20px;color:#ffe7b3;background:linear-gradient(150deg,#1d3539,#0e1c26)}
+#waresPreview::backdrop{background:#000a}
+#waresArt{display:grid;place-items:center;margin:20px auto}
+#waresArt .shopPortrait{width:min(64vw,290px,48vh);height:auto;aspect-ratio:1}
+#waresArt canvas{width:100%;height:auto}
+#waresInfo{color:#c1d5cc;text-align:center;font-size:14px}
+#gearPortrait{width:100%;margin-bottom:7px}
+#rgItems .rgItem:has(.shopAction+button) b{flex-basis:65%}
+#rgItems .rgItem:has(.shopAction+button) button.shopZoom{flex:none}
+#shopBox{--shopPad:clamp(12px,3vw,21px);--head:76px;scroll-padding-top:calc(var(--head) + 60px)}
+#shopHead{position:sticky;top:calc(-1 * var(--shopPad));z-index:4;background:#1c3338;padding:8px 0;border-bottom:1px solid #aa85554d;flex-wrap:nowrap}
+#shopHead h2{font-size:clamp(18px,5vw,24px)}
+#shopGold{white-space:nowrap}
+#shopFilter{display:flex;align-items:center;gap:8px;position:sticky;top:calc(var(--head) - var(--shopPad) - 1px);background:#192e34;padding:6px 0;z-index:3}
+#shopFilter select{margin:0;min-width:0;flex:1}
+#shopTop{width:44px}
+#waresPreview{max-height:92dvh;overflow:auto}
+@media(max-height:500px){#shopHead,#shopFilter{position:static}#shopBox{scroll-padding-top:0}}
+
+#rankPeriods button{flex:1}
+#rankPeriods+div.rgBar button{background:transparent;min-height:36px;font-size:14px;padding:5px 9px}
+#rankPeriods+div.rgBar button[aria-pressed=true]{color:#ffdc91;border-color:#dea753}
+.weekParts{display:block;color:#b8d5ce;letter-spacing:normal;font:13px system-ui;margin-top:3px}
+#qualityFilter{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0;color:#d4e5e0}
+#qualityFilter select{flex:1;min-width:0}
+#rgItems .grade{display:block;font:600 12px system-ui;letter-spacing:.02em;margin-top:3px}
+.grade0{color:#c4d2cc}.grade1{color:#84d5fc}.grade2{color:#d8acff}.grade3{color:#ffbd59}
+#progressHeading.hasMedals::after{content:' •';color:#ffc361}
+#progressLog>.leaf .grimoire{background:#11252f}
+#gear #appearance{margin-top:8px}
